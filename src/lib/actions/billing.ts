@@ -25,7 +25,7 @@ import {
   type InvoiceLine,
 } from "@/lib/server/invoices";
 import { logServerError } from "@/lib/server/log";
-import { getBusinessSettings, saveBusinessSettings, type BusinessSettings } from "@/lib/server/settings";
+import { getBusinessSettings, saveBusinessSettings, type BusinessProfileSettings } from "@/lib/server/settings";
 import type { ActionState } from "./types";
 
 const FAILED = "Something went wrong. Please try again.";
@@ -351,7 +351,7 @@ export async function saveSettingsAction(_previous: ActionState, formData: FormD
   if (!isCurrency(defaultCurrency)) fieldErrors.defaultCurrency = "Choose a currency.";
   if (Object.keys(fieldErrors).length > 0 || !email || !isCurrency(defaultCurrency) || website === null || defaultPaymentLink === null || bookingUrl === null) return { error: CHECK, fieldErrors };
 
-  const settings: BusinessSettings = { businessName, email, address, website, paymentInstructions, defaultPaymentLink, bookingUrl, invoicePrefix, dueDays, defaultCurrency, invoiceFooter };
+  const settings: BusinessProfileSettings = { businessName, email, address, website, paymentInstructions, defaultPaymentLink, bookingUrl, invoicePrefix, dueDays, defaultCurrency, invoiceFooter };
   try {
     await saveBusinessSettings(settings, actorLabel(session));
     await logActivity(actorLabel(session), "settings.updated", "Updated business & invoice settings", "/admin/settings");

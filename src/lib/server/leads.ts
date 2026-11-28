@@ -52,6 +52,8 @@ export interface LeadDetail extends LeadSummary {
   phone: string | null;
   sourcePath: string | null;
   notificationStatus: NotificationStatus;
+  /** "none" for leads created before auto-replies existed. */
+  confirmationStatus: NotificationStatus | "none";
   updatedAt: string;
 }
 
@@ -140,6 +142,25 @@ export async function claimLeadNotification(id: string): Promise<boolean> {
   return result.modifiedCount === 1;
 }
 
+/**
+ * Atomically claims the auto-reply for a lead (only if none was attempted),
+ * so each lead gets at most one confirmation email.
+ */
+export async function claimLeadConfirmation(id: string): Promise<boolean> {
+  const _id = toObjectId(id);
+  if (!_id) return false;
+  const collection = await leadsCollection();
+  const result = await collection.updateOne({ _id, confirmationStatus: { $exists: false } }, { $set: { confirmationStatus: "sending" } });
+  return result.modifiedCount === 1;
+}
+
+export async function setLeadConfirmationStatus(id: string, status: NotificationStatus): Promise<void> {
+  const _id = toObjectId(id);
+  if (!_id) return;
+  const collection = await leadsCollection();
+  await collection.updateOne({ _id }, { $set: { confirmationStatus: status } });
+}
+
 export async function setLeadNotificationStatus(id: string, status: NotificationStatus): Promise<void> {
   const _id = toObjectId(id);
   if (!_id) return;
@@ -189,6 +210,7 @@ export async function getLead(id: string): Promise<LeadDetail | null> {
     phone: doc.phone,
     sourcePath: doc.sourcePath,
     notificationStatus: doc.notificationStatus,
+    confirmationStatus: doc.confirmationStatus ?? "none",
     updatedAt: doc.updatedAt.toISOString(),
   };
 }

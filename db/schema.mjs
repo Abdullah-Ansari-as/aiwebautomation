@@ -23,6 +23,8 @@ export const COLLECTIONS = Object.freeze({
   activity: "activity",
   analyticsDaily: "analytics_daily",
   analyticsVisitors: "analytics_visitors",
+  assistants: "assistants",
+  chatConversations: "chat_conversations",
 });
 
 export const LEAD_KINDS = ["service", "sponsor"];
@@ -37,6 +39,10 @@ export const CLIENT_STATUS_VALUES = ["active", "paused", "cancelled"];
 export const INVOICE_STATUS_VALUES = ["draft", "sent", "paid", "void"];
 export const CURRENCY_VALUES = ["USD", "GBP", "AUD", "EUR", "CAD"];
 export const ANALYTICS_KIND_VALUES = ["pv", "uv", "ev", "ref"];
+export const ASSISTANT_STATUS_VALUES = ["active", "paused"];
+export const WIDGET_POSITION_VALUES = ["right", "left"];
+export const CHAT_MODE_VALUES = ["ai", "basic"];
+export const CHAT_BASIC_STEP_VALUES = ["none", "ask_name", "ask_contact", "done"];
 
 const string = (maxLength, extra = {}) => ({ bsonType: "string", maxLength, ...extra });
 const nullableString = (maxLength) => ({ bsonType: ["string", "null"], maxLength });
@@ -96,6 +102,8 @@ export const COLLECTION_SPECS = [
           ipHash: { bsonType: ["string", "null"], pattern: "^[0-9a-f]{32}$" },
           userAgent: nullableString(300),
           notificationStatus: { enum: NOTIFICATION_STATUS_VALUES },
+          // Auto-reply ("we received your request") sent to the lead. Optional: older leads don't have it.
+          confirmationStatus: { enum: NOTIFICATION_STATUS_VALUES },
           createdAt: { bsonType: "date" },
           updatedAt: { bsonType: "date" },
         },
@@ -373,6 +381,83 @@ export const COLLECTION_SPECS = [
       expiresAt: { bsonType: "date" },
     }),
     indexes: [{ key: { expiresAt: 1 }, name: "expires_ttl", expireAfterSeconds: 0 }],
+  },
+  {
+    // AI chat assistants: one per client website (or the owner's own site).
+    name: COLLECTIONS.assistants,
+    validator: strictObject({
+      _id: { bsonType: "objectId" },
+      // Public id used in the embed code, e.g. ast_k3j9x0q2m7v4b8n1.
+      publicId: string(20, { pattern: "^ast_[a-z0-9]{16}$" }),
+      // null = the owner's own website.
+      clientId: { bsonType: ["objectId", "null"] },
+      name: string(80, { minLength: 2 }),
+      status: { enum: ASSISTANT_STATUS_VALUES },
+      greeting: string(300, { minLength: 1 }),
+      knowledge: string(20000),
+      instructions: string(2000),
+      quickReplies: { bsonType: "array", maxItems: 4, items: string(80, { minLength: 1 }) },
+      notifyEmail: nullableString(254),
+      // Websites allowed to use the widget, e.g. "https://mikesplumbing.com". Empty = any website.
+      allowedOrigins: { bsonType: "array", maxItems: 10, items: string(200, { minLength: 8 }) },
+      accentColor: string(7, { pattern: "^#[0-9a-fA-F]{6}$" }),
+      position: { enum: WIDGET_POSITION_VALUES },
+      // Cost control: visitor messages answered per day.
+      dailyMessageLimit: { bsonType: ["int", "long"], minimum: 10, maximum: 5000 },
+      createdAt: { bsonType: "date" },
+      updatedAt: { bsonType: "date" },
+    }),
+    indexes: [
+      { key: { publicId: 1 }, name: "public_id_unique", unique: true },
+      { key: { clientId: 1 }, name: "client" },
+    ],
+  },
+  {
+    name: COLLECTIONS.chatConversations,
+    validator: strictObject({
+      _id: { bsonType: "objectId" },
+      assistantId: { bsonType: "objectId" },
+      // Random secret held by the visitor's browser; needed to continue the chat.
+      key: string(64, { pattern: "^[A-Za-z0-9_-]{32,64}$" }),
+      messages: {
+        bsonType: "array",
+        maxItems: 120,
+        items: {
+          bsonType: "object",
+          additionalProperties: false,
+          required: ["role", "text", "at"],
+          properties: { role: { enum: ["user", "assistant"] }, text: string(4000), at: { bsonType: "date" } },
+        },
+      },
+      userMessages: { bsonType: ["int", "long"], minimum: 0 },
+      lead: {
+        bsonType: ["object", "null"],
+        additionalProperties: false,
+        required: ["name", "email", "phone", "need", "capturedAt"],
+        properties: {
+          name: string(120, { minLength: 1 }),
+          email: nullableString(254),
+          phone: nullableString(32),
+          need: string(1500),
+          capturedAt: { bsonType: "date" },
+        },
+      },
+      leadNotificationStatus: { enum: [...NOTIFICATION_STATUS_VALUES, "none"] },
+      mode: { enum: CHAT_MODE_VALUES },
+      basicStep: { enum: CHAT_BASIC_STEP_VALUES },
+      // Name given in the scripted flow before a phone/email arrives.
+      draftName: nullableString(120),
+      pageUrl: nullableString(500),
+      origin: nullableString(200),
+      ipHash,
+      createdAt: { bsonType: "date" },
+      updatedAt: { bsonType: "date" },
+    }),
+    indexes: [
+      { key: { key: 1 }, name: "key_unique", unique: true },
+      { key: { assistantId: 1, createdAt: -1 }, name: "assistant_created" },
+      { key: { assistantId: 1, "lead.capturedAt": -1 }, name: "assistant_leads", partialFilterExpression: { lead: { $type: "object" } } },
+    ],
   },
 ];
 /** Creates any missing indexes. Safe to run repeatedly; needs only the `readWrite` role. */

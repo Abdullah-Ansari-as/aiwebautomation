@@ -33,6 +33,12 @@ const notificationLabel = {
   not_configured: "Not sent — email not configured",
 } as const;
 
+const confirmationLabel = {
+  ...notificationLabel,
+  failed: "Failed — until your domain is verified in Resend, emails only reach your own address",
+  none: "—",
+} as const;
+
 export default function LeadPage({ params }: PageProps<"/admin/leads/[id]">) {
   return (
     <>
@@ -196,6 +202,7 @@ async function LeadDetail({ params }: { params: PageProps<"/admin/leads/[id]">["
               </Row>
               <Row label="Sent from page">{lead.sourcePath ?? "—"}</Row>
               <Row label="Email notification">{notificationLabel[lead.notificationStatus]}</Row>
+              <Row label="Auto-reply to lead">{confirmationLabel[lead.confirmationStatus]}</Row>
             </dl>
           </Card>
         </div>

@@ -182,6 +182,7 @@ describe("rate limiting when MongoDB is unavailable", () => {
       consumeRateLimit: async () => {
         throw new Error("unexpected failure");
       },
+      isRateLimited: async () => ({ limited: false, retryAfterSeconds: 0 }),
     }));
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     const { login: loginWithBrokenLimiter } = await import("@/lib/actions/admin-auth");

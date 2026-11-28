@@ -3,6 +3,7 @@
 import { AnimatePresence, m } from "framer-motion";
 import {
   BarChart3,
+  Bot,
   Briefcase,
   ExternalLink,
   FileText,
@@ -43,6 +44,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
       { href: "/admin", label: "Overview", icon: LayoutDashboard },
       { href: "/admin/leads", label: "Leads", icon: UserRoundPlus },
       { href: "/admin/clients", label: "Clients", icon: Briefcase },
+      { href: "/admin/assistants", label: "AI assistants", icon: Bot },
       { href: "/admin/invoices", label: "Invoices", icon: FileText },
     ],
   },
