@@ -1,3 +1,4 @@
+import Script from "next/script";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { Suspense } from "react";
@@ -17,6 +18,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <Suspense fallback={null}>
         <PageViewTracker />
       </Suspense>
+      {/* AI chat assistant chosen in Admin → AI assistants ("Show on my website"). Hidden when none is chosen. */}
+      <Script src="/widget.js" data-assistant="site" strategy="lazyOnload" />
     </>
   );
 }

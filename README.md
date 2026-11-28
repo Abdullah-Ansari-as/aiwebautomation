@@ -51,6 +51,7 @@ npm run email:test # send one real test email through Resend (optionally: -- you
 | **Overview** | MRR (monthly recurring revenue), collected this month, outstanding & overdue invoices, new leads, pipeline, visitors, revenue chart, activity log, setup checklist. |
 | **Leads** | Quote and sponsor requests. Status pipeline, internal notes, CSV export, **Convert to client** (marks the lead Won). |
 | **Clients** | Paying clients with plan, currency (USD/GBP/AUD/EUR/CAD), monthly fee, setup fee, billing day, status. Active clients' fees = MRR. |
+| **AI assistants** | Website chat assistants for clients (the "AI Lead Response" plan): business info, greeting, colours, allowed websites, daily cost limit. One-line install code, live test chat, conversations, captured leads (emailed to the client), monthly report text. See below. |
 | **Invoices** | Line-item invoices, numbered `INV-2026-0001`. **Generate monthly invoices** creates one draft per active client per month (setup fee on the first; safe to repeat). Email to client (Resend) or copy the secure link; record payments (Payoneer, Wise, bank, Upwork…); void; overdue tracking. |
 | **Client invoice page** | `/invoice/<token>` — unguessable link; client views, clicks **Pay now** (your Payoneer/Wise link) and saves as PDF. Drafts are never visible. |
 | **Messages / Tool submissions / Subscribers** | Contact-form inbox, editorial review queue, newsletter list with CSV export and data deletion. |
@@ -58,6 +59,22 @@ npm run email:test # send one real test email through Resend (optionally: -- you
 | **Team / Settings / My account** | Super admin adds **admin** (full business access) or **viewer** (read-only) logins; business & payment details printed on invoices; system status; password change. |
 
 **Roles.** The super admin is `ADMIN_EMAIL` + `ADMIN_PASSWORD` from the environment and works even when the database is down. Team members live in `admin_users` with scrypt-hashed passwords; deactivating, resetting a password or changing a role signs that person out immediately. Every data read and action re-checks the session and role on the server.
+
+## AI chat assistants
+
+A client pastes one line before `</body>` on their website:
+
+```html
+<script src="https://YOUR-APP/widget.js" data-assistant="ast_xxxxxxxxxxxxxxxx" async></script>
+```
+
+- **Widget** (`public/widget.js`): plain JavaScript in a Shadow DOM (the host site's CSS can't break it), brand colour, suggested questions, history kept across pages, full-screen on phones, accessible (keyboard, Escape, live region). Any element with `data-waa-chat-open` opens it.
+- **Replies** (`src/lib/server/chat.ts`, `ai-assistant.ts`): Claude (`claude-opus-5-5` by default; `AI_ASSISTANT_MODEL` to change) answers only from the business information entered in the admin and calls a `save_lead` tool when the visitor shares their name and phone/email. Without `ANTHROPIC_API_KEY`, if the API fails, or after the daily message limit, a scripted flow still collects name + contact details, so the widget never breaks.
+- **Leads** are stored on the conversation and emailed (Resend) to the assistant's notify email, else the client's email. Email caps per visitor and per assistant stop inbox flooding.
+- **Safety**: endpoints `/api/widget/config` and `/api/widget/chat` check the assistant's allowed websites (Origin, with www. twins), rate-limit per IP, cap visitor messages per conversation and AI messages per day, and never return the knowledge base or notify email to the browser.
+- **Your own site**: on an assistant's page, *Show on my website* puts it on every public page (works as a live demo for prospects).
+
+Run `npm run db:setup` after deploying this version (new collections `assistants`, `chat_conversations`).
 
 ## Before launch
 
@@ -82,11 +99,13 @@ All public forms (quote, sponsor, contact, newsletter, tool submission) save to 
 | `APP_URL` | No | Base URL for links in emails and invoice links (default: canonical domain). |
 | `NEXT_PUBLIC_BOOKING_URL` | No | Calendly/Cal.com link; shows "Book a free call" on `/services` (build time). |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Recommended | Email notifications via [Resend](https://resend.com). `EMAIL_FROM` must use a domain verified in Resend. |
-| `LEADS_NOTIFY_EMAIL` | No | Notification recipient (defaults to the site email). |
+| `LEADS_NOTIFY_EMAIL` | No | Notification recipient (defaults to the site email). Also the Reply-To of the auto-reply sent to each new lead. |
+| `ANTHROPIC_API_KEY` | For AI chat | Claude API key for the AI assistants. Without it they run in basic (lead-capture) mode. |
+| `AI_ASSISTANT_MODEL` | No | Model for the assistants (default `claude-opus-5-5`; e.g. `claude-haiku-5-5` costs far less per message). |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | No | Digits only, with country code. Read at **build** time; WhatsApp buttons are hidden while empty. |
 | `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` | Multi-instance self-hosting only | Keeps Server Action IDs valid across instances. |
 
-Without the database, the forms show a "temporarily unavailable — email us" message. Without `AUTH_SECRET`/`ADMIN_PASSWORD`, `/admin` stays locked. Without Resend, leads are still saved and the lead page shows "email not configured".
+Without the database, the forms show a "temporarily unavailable — email us" message. Without `AUTH_SECRET`/`ADMIN_PASSWORD`, `/admin` stays locked. Without Resend, leads are still saved and the lead page shows "email not configured". Each new quote/sponsor lead also gets an automatic "we've received your request" email with its reference number (needs a verified Resend domain to reach people other than you).
 
 **Deploy:** follow [docs/ORACLE-CLOUD-DEPLOYMENT.md](docs/ORACLE-CLOUD-DEPLOYMENT.md) (Oracle Cloud Ampere A1, Ubuntu 24.04, MongoDB 8, nginx, systemd, Certbot, backups). In short: install MongoDB with authentication → create the app user → set the variables in `.env.production.local` → `npm ci && npm run db:setup && npm run build` → start with systemd behind nginx → test a real inquiry and `/admin`.
 

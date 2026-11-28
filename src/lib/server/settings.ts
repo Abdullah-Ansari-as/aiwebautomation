@@ -26,6 +26,8 @@ export interface BusinessSettings {
   dueDays: number;
   defaultCurrency: Currency;
   invoiceFooter: string;
+  /** Public id of the AI chat assistant shown on this website ("" = none). */
+  siteAssistantId: string;
 }
 
 interface SettingsDocument extends Partial<BusinessSettings> {
@@ -46,6 +48,7 @@ export const DEFAULT_SETTINGS: BusinessSettings = {
   dueDays: 7,
   defaultCurrency: "USD",
   invoiceFooter: "Thank you for your business!",
+  siteAssistantId: "",
 };
 
 const SETTINGS_ID = "business";
@@ -67,11 +70,24 @@ export async function getBusinessSettings(): Promise<BusinessSettings> {
   }
 }
 
-export async function saveBusinessSettings(settings: BusinessSettings, actor: string): Promise<void> {
+/** Everything on the Settings page (the website assistant is chosen on the AI assistants pages). */
+export type BusinessProfileSettings = Omit<BusinessSettings, "siteAssistantId">;
+
+export async function saveBusinessSettings(settings: BusinessProfileSettings, actor: string): Promise<void> {
   await requireAdmin("admin");
   await (await getCollection<SettingsDocument>(COLLECTIONS.settings)).updateOne(
     { _id: SETTINGS_ID },
     { $set: { ...settings, updatedAt: new Date(), updatedBy: actor } },
+    { upsert: true },
+  );
+}
+
+/** Chooses which AI chat assistant appears on this website ("" removes it). */
+export async function saveSiteAssistant(publicId: string, actor: string): Promise<void> {
+  await requireAdmin("admin");
+  await (await getCollection<SettingsDocument>(COLLECTIONS.settings)).updateOne(
+    { _id: SETTINGS_ID },
+    { $set: { siteAssistantId: publicId, updatedAt: new Date(), updatedBy: actor } },
     { upsert: true },
   );
 }

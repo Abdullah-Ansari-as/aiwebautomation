@@ -43,6 +43,8 @@ export interface LeadDocument {
   ipHash: string | null;
   userAgent: string | null;
   notificationStatus: NotificationStatus;
+  /** Auto-reply to the lead. Missing on leads created before auto-replies existed. */
+  confirmationStatus?: NotificationStatus;
   createdAt: Date;
   updatedAt: Date;
 }

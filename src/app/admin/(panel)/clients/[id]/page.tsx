@@ -1,9 +1,9 @@
-import { ArrowLeft, Mail, Plus } from "lucide-react";
+import { ArrowLeft, Bot, Mail, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminPageHeader } from "@/components/admin/admin-shell";
-import { ClientStatusBadge, EmptyBlock, NoDatabaseNotice, Row, StatTile, linkButton } from "@/components/admin/admin-kit";
+import { ClientStatusBadge, EmptyBlock, NoDatabaseNotice, Row, StatTile, linkButton, linkButtonOutline } from "@/components/admin/admin-kit";
 import { Card } from "@/components/admin/admin-ui";
 import { ClientForm } from "@/components/admin/client-form";
 import { ActionButton } from "@/components/admin/controls";
@@ -14,6 +14,7 @@ import { hasRole } from "@/lib/auth/roles";
 import { requireAdmin } from "@/lib/auth/session";
 import { CLIENT_STATUSES } from "@/lib/billing-options";
 import { formatMoney, formatTotals, moneyToInput } from "@/lib/money";
+import { listAssistants } from "@/lib/server/assistants";
 import { getClient } from "@/lib/server/clients";
 import { getClientBillingSummary, listInvoices } from "@/lib/server/invoices";
 import { isDatabaseConfigured } from "@/lib/server/mongodb";
@@ -27,7 +28,7 @@ export default async function ClientPage({ params }: PageProps<"/admin/clients/[
   const { id } = await params;
   const client = await getClient(id);
   if (!client) notFound();
-  const [invoices, billing] = await Promise.all([listInvoices({ clientId: client.id }), getClientBillingSummary(client.id)]);
+  const [invoices, billing, assistants] = await Promise.all([listInvoices({ clientId: client.id }), getClientBillingSummary(client.id), listAssistants({ clientId: client.id })]);
   const canWrite = hasRole(session.role, "admin");
 
   return (
@@ -101,6 +102,34 @@ export default async function ClientPage({ params }: PageProps<"/admin/clients/[
         </div>
 
         <div className="space-y-6">
+          <Card title="AI assistant">
+            <div className="space-y-3 p-5">
+              {assistants.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No chat assistant yet. Create one to answer this client&apos;s website visitors 24/7 and capture their leads.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {assistants.map((a) => (
+                    <li key={a.id}>
+                      <Link href={`/admin/assistants/${a.id}`} className="flex items-center justify-between gap-2 rounded-xl border border-border px-3 py-2.5 text-sm transition-colors hover:border-primary/40">
+                        <span className="inline-flex min-w-0 items-center gap-2 font-medium text-foreground">
+                          <Bot className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                          <span className="truncate">{a.name}</span>
+                        </span>
+                        <span className="shrink-0 text-xs text-muted-foreground">
+                          {a.month.conversations} chats · {a.month.leads} leads
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {canWrite && (
+                <Link href={`/admin/assistants/new?client=${client.id}`} className={`${linkButtonOutline} w-full`}>
+                  <Plus className="h-4 w-4" aria-hidden="true" /> {assistants.length === 0 ? "Create AI assistant" : "Add another assistant"}
+                </Link>
+              )}
+            </div>
+          </Card>
           <Card title="Contact">
             <dl className="space-y-4 p-5">
               <Row label="Contact person">{client.contactName}</Row>

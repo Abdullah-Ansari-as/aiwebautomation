@@ -198,27 +198,41 @@ describe("Resend notifications", () => {
     return (await leadsCol().findOne({ reference: (result as { reference: string }).reference }))!;
   }
 
-  it("sends one well-formed email server-side and marks the lead as sent", async () => {
+  type Call = [string, RequestInit];
+  const sentTo = (fetchMock: { mock: { calls: unknown[][] } }, address: string) => {
+    const call = (fetchMock.mock.calls as unknown as Call[]).find(([, init]) => JSON.parse(init.body as string).to[0] === address);
+    return call ? { url: call[0], headers: call[1].headers as Record<string, string>, body: JSON.parse(call[1].body as string) } : null;
+  };
+
+  it("emails the owner and auto-replies to the lead, once each, server-side", async () => {
     configureEmail();
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: "email_123" }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
     const doc = await submitOne("notify@example.com");
     expect(doc.notificationStatus).toBe("sent");
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(doc.confirmationStatus).toBe("sent");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
 
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("https://api.resend.com/emails");
-    const headers = init.headers as Record<string, string>;
-    expect(headers.Authorization).toBe("Bearer re_test_not_a_real_key_123456");
-    expect(headers["Idempotency-Key"]).toBe(`lead-${doc._id.toHexString()}`);
-    const body = JSON.parse(init.body as string);
-    expect(body).toMatchObject({ from: "WebAIAutomation <leads@example.com>", to: ["owner@example.com"], reply_to: "notify@example.com" });
-    expect(body.subject).toContain(doc.reference);
+    // 1. Owner notification: reply goes straight to the lead.
+    const owner = sentTo(fetchMock, "owner@example.com")!;
+    expect(owner.url).toBe("https://api.resend.com/emails");
+    expect(owner.headers.Authorization).toBe("Bearer re_test_not_a_real_key_123456");
+    expect(owner.headers["Idempotency-Key"]).toBe(`lead-${doc._id.toHexString()}`);
+    expect(owner.body).toMatchObject({ from: "WebAIAutomation <leads@example.com>", reply_to: "notify@example.com" });
+    expect(owner.body.subject).toContain(doc.reference);
 
-    // Calling the notifier again (e.g. a retry) must not send a second email.
+    // 2. Auto-reply to the lead: reference number, replies go to the owner's inbox.
+    const reply = sentTo(fetchMock, "notify@example.com")!;
+    expect(reply.headers["Idempotency-Key"]).toBe(`lead-confirm-${doc._id.toHexString()}`);
+    expect(reply.body).toMatchObject({ from: "WebAIAutomation <leads@example.com>", reply_to: "owner@example.com" });
+    expect(reply.body.subject).toContain(doc.reference);
+    expect(reply.body.text).toContain(doc.reference);
+    expect(reply.body.text).toContain("Hi Jane,");
+
+    // Calling the notifier again (e.g. a retry) must not send more emails.
     await notifyNewLead(doc._id.toHexString(), doc.reference, doc as never);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("escapes visitor input in the email HTML", async () => {
@@ -226,22 +240,55 @@ describe("Resend notifications", () => {
     const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     freshIp();
-    await submitInquiry({ status: "idle" }, inquiry({ email: "xss@example.com", company: "<img src=x onerror=alert(1)>" }));
+    await submitInquiry({ status: "idle" }, inquiry({ email: "xss@example.com", fullName: "<b>Eve</b> Smith", company: "<img src=x onerror=alert(1)>" }));
     await settleAfterTasks();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const body = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
-    expect(body.reply_to).toBe("xss@example.com");
-    expect(body.html).not.toContain("<img src=x");
-    expect(body.html).toContain("&lt;img src=x onerror=alert(1)&gt;");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const owner = sentTo(fetchMock, "owner@example.com")!;
+    expect(owner.body.reply_to).toBe("xss@example.com");
+    expect(owner.body.html).not.toContain("<img src=x");
+    expect(owner.body.html).toContain("&lt;img src=x onerror=alert(1)&gt;");
+    const reply = sentTo(fetchMock, "xss@example.com")!;
+    expect(reply.body.html).not.toContain("<b>");
+    // A name that isn't a plain name is never echoed back in our auto-reply.
+    expect(reply.body.text).toContain("Hi there,");
   });
 
-  it("keeps the lead when Resend fails, and marks the notification failed", async () => {
+  it("never echoes a link typed as the name into the auto-reply", async () => {
+    configureEmail();
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    freshIp();
+    await submitInquiry({ status: "idle" }, inquiry({ email: "victim@example.com", fullName: "www.evil-site.example Smith" }));
+    await settleAfterTasks();
+    const reply = sentTo(fetchMock, "victim@example.com")!;
+    expect(reply.body.text).toContain("Hi there,");
+    expect(reply.body.html + reply.body.text).not.toContain("evil-site");
+  });
+
+  it("keeps the lead when Resend fails, and marks both emails failed", async () => {
     configureEmail();
     vi.stubGlobal("fetch", vi.fn(async () => new Response('{"message":"invalid key"}', { status: 401 })));
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     const doc = await submitOne("fail@example.com");
     expect(doc.notificationStatus).toBe("failed");
+    expect(doc.confirmationStatus).toBe("failed");
     expect(errors.mock.calls.flat().join(" ")).not.toContain("re_test_not_a_real_key_123456");
+    errors.mockRestore();
+  });
+
+  it("still notifies the owner when Resend refuses the auto-reply (domain not verified yet)", async () => {
+    configureEmail();
+    // Resend test mode: only the account owner's own address is accepted.
+    const fetchMock = vi.fn(async (_url: string, init: RequestInit) =>
+      JSON.parse(init.body as string).to[0] === "owner@example.com"
+        ? new Response('{"id":"ok"}', { status: 200 })
+        : new Response('{"statusCode":403,"message":"You can only send testing emails to your own email address"}', { status: 403 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const doc = await submitOne("prospect@example.com");
+    expect(doc.notificationStatus).toBe("sent");
+    expect(doc.confirmationStatus).toBe("failed");
     errors.mockRestore();
   });
 
@@ -253,6 +300,7 @@ describe("Resend notifications", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const doc = await submitOne("bad-from@example.com");
     expect(doc.notificationStatus).toBe("not_configured");
+    expect(doc.confirmationStatus).toBe("not_configured");
     expect(fetchMock).not.toHaveBeenCalled();
     warn.mockRestore();
   });
