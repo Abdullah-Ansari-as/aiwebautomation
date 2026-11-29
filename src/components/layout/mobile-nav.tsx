@@ -8,13 +8,14 @@ import { hireUsNav, mainNav } from "@/data/navigation";
 import { socialLinks } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { SocialIcon } from "@/components/shared/social-icons";
+import { AiAssistantDrawerCard } from "./ai-assistant-promo";
 import { Logo } from "./logo";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function MobileNav({ open, onClose, pathname }: { open: boolean; onClose: () => void; pathname: string }) {
+export function MobileNav({ open, onClose, pathname, onOpenAiInfo }: { open: boolean; onClose: () => void; pathname: string; onOpenAiInfo: () => void }) {
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -86,6 +87,7 @@ export function MobileNav({ open, onClose, pathname }: { open: boolean; onClose:
               </button>
             </div>
             <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-3 py-4">
+              <AiAssistantDrawerCard onNavigate={onClose} onInfo={onOpenAiInfo} />
               <m.ul
                 initial="hidden"
                 animate="show"

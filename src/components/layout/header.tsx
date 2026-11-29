@@ -5,10 +5,11 @@ import { ChevronDown, Menu, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { hireUsNav, mainNav } from "@/data/navigation";
+import { mainNav } from "@/data/navigation";
 import type { SearchEntry } from "@/lib/search-index";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/shared/icon";
+import { AiAssistantInfoDialog, AiAssistantNavButton } from "./ai-assistant-promo";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { SearchDialog } from "./search-dialog";
@@ -25,6 +26,7 @@ export function Header({ searchIndex }: { searchIndex: SearchEntry[] }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [aiInfoOpen, setAiInfoOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -49,11 +51,12 @@ export function Header({ searchIndex }: { searchIndex: SearchEntry[] }) {
         >
           Skip to content
         </a>
-        <div className="container-site flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
+        <div className="container-site flex h-16 items-center justify-between gap-4 lg:h-[4.5rem] xl:gap-3">
           <Logo />
 
           <nav aria-label="Main" className="hidden xl:block">
-            <ul className="flex items-center gap-0.5">
+            {/* The page is at most 80rem wide: keep the full nav + actions on one line at xl (labels never wrap). */}
+            <ul className="flex items-center">
               {mainNav.map((item) =>
                 item.children ? (
                   <DropdownNavItem key={item.href} item={item} active={isActivePath(pathname, item.href) || pathname.startsWith("/free-ai-tools")} />
@@ -63,7 +66,7 @@ export function Header({ searchIndex }: { searchIndex: SearchEntry[] }) {
                       href={item.href}
                       aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
                       className={cn(
-                        "relative block rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                        "relative block whitespace-nowrap rounded-lg px-1.5 py-2 text-sm font-medium transition-colors",
                         isActivePath(pathname, item.href) ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                       )}
                     >
@@ -90,8 +93,8 @@ export function Header({ searchIndex }: { searchIndex: SearchEntry[] }) {
               aria-label="Search the site (Ctrl+K)"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden md:inline">Search</span>
-              <kbd className="hidden rounded-md border border-border bg-surface-muted px-1.5 py-0.5 font-sans text-[0.65rem] font-medium md:inline">
+              <span className="hidden md:inline xl:hidden">Search</span>
+              <kbd className="hidden rounded-md border border-border bg-surface-muted px-1.5 py-0.5 font-sans text-[0.65rem] font-medium md:inline xl:hidden">
                 Ctrl K
               </kbd>
             </button>
@@ -104,16 +107,8 @@ export function Header({ searchIndex }: { searchIndex: SearchEntry[] }) {
               <Search className="h-[1.1rem] w-[1.1rem]" aria-hidden="true" />
             </button>
             <ThemeToggle />
-            {/* Below xl the main nav collapses, so the CTA fits; at xl+ the full nav needs the room. */}
-            <Link
-              href={hireUsNav.href}
-              data-track="consultation_click"
-              data-track-location="header"
-              aria-current={pathname === hireUsNav.href ? "page" : undefined}
-              className="hidden h-10 items-center whitespace-nowrap rounded-xl bg-primary px-4 text-sm font-medium text-white shadow-[0_8px_24px_-10px_rgb(109_74_255/0.7)] transition-[background-color,transform] hover:-translate-y-px hover:bg-primary-hover sm:inline-flex xl:hidden dark:text-primary-foreground"
-            >
-              {hireUsNav.label}
-            </Link>
+            {/* Flagship service: request button + ⓘ "how it works" (in the mobile menu below sm). */}
+            <AiAssistantNavButton onInfo={() => setAiInfoOpen(true)} />
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -128,7 +123,16 @@ export function Header({ searchIndex }: { searchIndex: SearchEntry[] }) {
         </div>
       </header>
 
-      <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} pathname={pathname} />
+      <MobileNav
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        pathname={pathname}
+        onOpenAiInfo={() => {
+          setMobileOpen(false);
+          setAiInfoOpen(true);
+        }}
+      />
+      <AiAssistantInfoDialog open={aiInfoOpen} onOpenChange={setAiInfoOpen} />
       <SearchDialog index={searchIndex} open={searchOpen} onOpenChange={setSearchOpen} />
     </>
   );
@@ -168,7 +172,7 @@ function DropdownNavItem({ item, active }: { item: NavItem; active: boolean }) {
         aria-haspopup="true"
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "relative flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+          "relative flex items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-2 text-sm font-medium transition-colors",
           active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
         )}
       >

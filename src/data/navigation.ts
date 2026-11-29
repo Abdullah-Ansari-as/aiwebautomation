@@ -1,4 +1,5 @@
 import type { FooterGroup, NavItem } from "@/types";
+import { monthlyPlans, serviceQuoteHref } from "./services";
 
 export const mainNav: NavItem[] = [
   { label: "Home", href: "/" },
@@ -39,12 +40,27 @@ export const mainNav: NavItem[] = [
     ],
   },
   { label: "AI Automation", href: "/automation" },
+  { label: "Services", href: "/services" },
   { label: "How-To Guides", href: "/guides" },
   { label: "Technology", href: "/technology" },
   { label: "Blog", href: "/blog" },
   { label: "About Us", href: "/about" },
   { label: "Contact Us", href: "/contact" },
 ];
+
+const aiLeadPlan = monthlyPlans.find((plan) => plan.id === "ai-lead-response");
+
+/**
+ * The flagship monthly service, highlighted in the header and mobile menu.
+ * The button opens the quote form with the AI Lead Response plan preselected.
+ */
+export const aiAssistantNav = {
+  label: "AI Lead Assistant",
+  requestHref: serviceQuoteHref("ai-lead-response", aiLeadPlan?.budget),
+  plansHref: "/services#monthly-plans",
+  monthlyPrice: aiLeadPlan?.monthlyPrice ?? 299,
+  setupFee: aiLeadPlan?.setupFee ?? 499,
+} as const;
 
 /** Revenue call to action shown in the header and mobile menu. */
 export const hireUsNav = { label: "Hire us", href: "/services", description: "Done-for-you automation services" } as const;
