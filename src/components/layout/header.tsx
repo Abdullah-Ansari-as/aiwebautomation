@@ -51,22 +51,22 @@ export function Header({ searchIndex }: { searchIndex: SearchEntry[] }) {
         >
           Skip to content
         </a>
-        <div className="container-site flex h-16 items-center justify-between gap-4 lg:h-[4.5rem] xl:gap-3">
+        <div className="container-site flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
           <Logo />
 
           <nav aria-label="Main" className="hidden xl:block">
             {/* The page is at most 80rem wide: keep the full nav + actions on one line at xl (labels never wrap). */}
-            <ul className="flex items-center">
+            <ul className="flex items-center gap-0.5">
               {mainNav.map((item) =>
                 item.children ? (
-                  <DropdownNavItem key={item.href} item={item} active={isActivePath(pathname, item.href) || pathname.startsWith("/free-ai-tools")} />
+                  <DropdownNavItem key={item.href} item={item} active={isActivePath(pathname, item.href) || (item.children ?? []).some((child) => isActivePath(pathname, child.href))} />
                 ) : (
                   <li key={item.href} className="relative">
                     <Link
                       href={item.href}
                       aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
                       className={cn(
-                        "relative block whitespace-nowrap rounded-lg px-1.5 py-2 text-sm font-medium transition-colors",
+                        "relative block whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
                         isActivePath(pathname, item.href) ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                       )}
                     >
@@ -172,7 +172,7 @@ function DropdownNavItem({ item, active }: { item: NavItem; active: boolean }) {
         aria-haspopup="true"
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "relative flex items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-2 text-sm font-medium transition-colors",
+          "relative flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
           active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
         )}
       >

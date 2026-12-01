@@ -24,12 +24,11 @@ export function AiAssistantNavButton({ onInfo }: { onInfo: () => void }) {
         href={aiAssistantNav.requestHref}
         data-track="consultation_click"
         data-track-location="header-ai-assistant"
-        className="group relative inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-primary pl-3 pr-2 text-sm xl:gap-1.5 xl:px-2.5 font-semibold text-white shadow-[0_8px_24px_-10px_rgb(109_74_255/0.75)] transition-[background-color,transform] hover:-translate-y-px hover:bg-primary-hover dark:text-primary-foreground"
+        className="group relative inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-primary pl-3 pr-2 text-sm font-semibold text-white shadow-[0_8px_24px_-10px_rgb(109_74_255/0.75)] transition-[background-color,transform] hover:-translate-y-px hover:bg-primary-hover dark:text-primary-foreground"
       >
         <Sparkles className="h-4 w-4 transition-transform duration-300 group-hover:rotate-12" aria-hidden="true" />
         <span>{aiAssistantNav.label}</span>
-        {/* The page is at most 80rem wide, so next to the full desktop nav there is no room for the chip. */}
-        <span className="rounded-md bg-white/20 px-1.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-wider xl:hidden">New</span>
+        <span className="rounded-md bg-white/20 px-1.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-wider">New</span>
       </Link>
       <button
         type="button"

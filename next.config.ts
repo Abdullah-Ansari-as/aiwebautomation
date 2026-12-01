@@ -1,9 +1,17 @@
 import type { NextConfig } from "next";
+import wordpressPosts from "./src/data/wordpress-redirects.json";
+
+/** Articles imported from the old WordPress site (scripts/import-wordpress.mjs --write-redirects). */
+const wordpressRedirects: { id: string; slug: string; oldSlugs?: string[]; skipSlugPath?: boolean }[] = wordpressPosts;
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  experimental: {
+    // Long articles (rich-text JSON) are saved through a Server Action; images upload separately.
+    serverActions: { bodySizeLimit: "2mb" },
+  },
   images: {
     formats: ["image/avif", "image/webp"],
   },
@@ -27,6 +35,11 @@ const nextConfig: NextConfig = {
       { source: "/admin/categories", destination: "/admin/content?tab=categories", permanent: false },
       // Browsers still ask for /favicon.ico; the site icon is app/icon.svg.
       { source: "/favicon.ico", destination: "/icon.svg", permanent: true },
+      // Old WordPress article URLs (/<slug>/, earlier slugs and ?p=<id> short links) → the imported posts, as 301s.
+      ...wordpressRedirects.flatMap((post) => [
+        ...[...(post.skipSlugPath ? [] : [post.slug]), ...(post.oldSlugs ?? [])].map((from) => ({ source: `/${from}`, destination: `/blog/${post.slug}`, statusCode: 301 })),
+        { source: "/", has: [{ type: "query" as const, key: "p", value: post.id }], destination: `/blog/${post.slug}`, statusCode: 301 },
+      ]),
     ];
   },
   /**

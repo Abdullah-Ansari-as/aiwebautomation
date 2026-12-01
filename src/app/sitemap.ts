@@ -4,7 +4,9 @@ import { toolCategories } from "@/data/categories";
 import { guides } from "@/data/guides";
 import { tools } from "@/data/tools";
 import { utilities } from "@/data/utilities";
+import { postPath } from "@/lib/post-options";
 import { absoluteUrl } from "@/lib/seo";
+import { getPublishedPosts } from "@/lib/server/public-posts";
 
 /** Date of the latest content change — static content has no request-time clock. */
 const CONTENT_UPDATED = "2026-11-18";
@@ -29,7 +31,8 @@ const staticRoutes: { path: string; priority: number; changeFrequency: "daily" |
   { path: "/disclaimer", priority: 0.2, changeFrequency: "yearly" },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await getPublishedPosts();
   return [
     ...staticRoutes.map((r) => ({
       url: absoluteUrl(r.path),
@@ -52,6 +55,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...utilities.map((u) => ({
       url: absoluteUrl(`/free-ai-tools/${u.slug}`),
       lastModified: CONTENT_UPDATED,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+    // Posts published in the admin (noindex posts are left out).
+    ...posts.filter((p) => p.indexable).map((p) => ({
+      url: absoluteUrl(postPath(p.slug)),
+      lastModified: p.updatedAt,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),

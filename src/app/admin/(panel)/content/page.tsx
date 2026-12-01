@@ -37,8 +37,11 @@ export default async function ContentPage({ searchParams }: PageProps<"/admin/co
     <>
       <AdminPageHeader title="Content library" description="Everything published on the website, with page views from the last 30 days." />
       <Notice>
-        Content lives in version-controlled files (<code className="font-mono">src/data/</code>) and is published with each deploy, which keeps the site fast and safe. Edit a file and
-        redeploy to change it; add cover images with <code className="font-mono">npm run covers</code>.
+        The original content lives in version-controlled files (<code className="font-mono">src/data/</code>) and is published with each deploy. To write new articles, use{" "}
+        <Link href="/admin/posts" className="font-medium text-primary hover:underline">
+          Website → Posts
+        </Link>
+        : they appear on the blog as soon as you publish them.
       </Notice>
       <LinkTabs
         label="Content type"
