@@ -5,7 +5,7 @@ import { ContentExplorer } from "@/components/blog/content-explorer";
 import { JsonLd } from "@/components/shared/json-ld";
 import { PageHero } from "@/components/shared/page-hero";
 import { articles, toArticleSummary } from "@/data/articles";
-import { articleCategories, getArticleCategory } from "@/data/categories";
+import { getArticleCategory } from "@/data/categories";
 import { postPath } from "@/lib/post-options";
 import { itemListSchema } from "@/lib/schema";
 import { getCustomCategories, getPublishedPosts } from "@/lib/server/public-posts";
@@ -17,6 +17,9 @@ export const metadata: Metadata = createMetadata({
     "In-depth articles on AI tools, workflow automation, productivity, machine learning, SaaS, cloud and business technology from the WebAIAutomation editorial team.",
   path: "/blog",
 });
+
+/** Categories offered as filters on the blog, in this order. */
+const FILTER_CATEGORIES = ["how-to-guides", "ai-automation", "technology"];
 
 export default async function BlogPage() {
   // Articles from src/data plus posts published in the admin (Website → Posts), newest first.
@@ -32,8 +35,9 @@ export default async function BlogPage() {
   // A post marked "Featured" in the admin takes the spotlight; otherwise the newest article, so the latest post always comes first.
   const featured = entries.find((e) => e.featured) ?? entries[0];
   const rest = entries.filter((e) => e !== featured);
+  // Filter chips under "Latest articles": only these categories (every article is still listed under "All").
   const usedSlugs = new Set(entries.map((e) => e.category).filter(Boolean));
-  const usedCategories = [...articleCategories.filter((c) => usedSlugs.has(c.slug)).map((c) => ({ slug: c.slug as string, name: c.name })), ...customCategories.filter((c) => usedSlugs.has(c.slug))];
+  const usedCategories = FILTER_CATEGORIES.filter((slug) => usedSlugs.has(slug)).map((slug) => ({ slug, name: categoryName(slug) }));
 
   return (
     <>
