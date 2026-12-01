@@ -6,7 +6,8 @@ Baad mein banane wale kaam: [BACKLOG.md](BACKLOG.md) (jaise client onboarding fo
 
 | Din | Kaam |
 |---|---|
-| [2026-11-30](2026-11-30.md) | Header mein Services + highlighted AI Lead Assistant button aur ⓘ "How it works" panel; sawal jawab: naya client ka safar, Anthropic key, Resend domain, install code (localhost vs live, code wali websites); onboarding form backlog mein |
+| [2026-12-01](2026-12-01.md) | How-To Guides + Technology ab Blog ke andar (header dropdown + tabs); **Website → Posts CMS** (WordPress jaisa editor, SEO, schedule, images, trash; 114 tests + 37/37 browser checks); **87 purani WordPress posts import** (Atlas `posts`, 301 redirects; images baqi) |
+| [2026-11-30](2026-11-30.md) | **webaiautomation.com nayi app par shift** (Vercel + Hostinger DNS, SSL, APP_URL); header mein Services + highlighted AI Lead Assistant button aur ⓘ "How it works" panel; sawal jawab: naya client ka safar, Anthropic key, Resend domain, install code (localhost vs live, code wali websites); onboarding form backlog mein |
 | [2026-11-29](2026-11-29.md) | Push + main merge (live), sawal jawab (AI kharcha, password badalna), visual guide (screenshots) |
 | [2026-11-27](2026-11-27.md) | Resend email chalu, lead ko auto-reply, AI chat assistant (widget + admin), 95 tests + 29/29 browser checks |
 | 2026-11-25 / 26 | Business dashboard (clients, invoices, MRR, team logins, asli forms), Atlas + Vercel par live, leads ka poora flow verify (27/27). Tafseel: git commit `d94429c` |

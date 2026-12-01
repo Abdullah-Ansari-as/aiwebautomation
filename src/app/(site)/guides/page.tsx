@@ -2,6 +2,7 @@ import { ArrowRight, BarChart3, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { BlogTabs } from "@/components/blog/blog-tabs";
 import { ContentExplorer } from "@/components/blog/content-explorer";
 import { Badge } from "@/components/shared/badge";
 import { JsonLd } from "@/components/shared/json-ld";
@@ -34,8 +35,13 @@ export default function GuidesPage() {
           </>
         }
         description="Hands-on tutorials that walk you through real setups — from writing better prompts to self-hosting your own automation server."
-        breadcrumbs={[{ name: "How-To Guides", href: "/guides" }]}
-      />
+        breadcrumbs={[
+          { name: "Blog", href: "/blog" },
+          { name: "How-To Guides", href: "/guides" },
+        ]}
+      >
+        <BlogTabs active="/guides" />
+      </PageHero>
       <div className="container-site py-12">
         <section aria-labelledby="featured-guides">
           <h2 id="featured-guides" className="text-2xl font-semibold tracking-tight text-foreground">

@@ -12,6 +12,7 @@ import {
   Library,
   LogOut,
   Mail,
+  Newspaper,
   Menu,
   Settings,
   Sparkles,
@@ -35,7 +36,7 @@ export interface AdminShellUser {
   role: AdminRole;
 }
 
-type NavItem = { href: string; label: string; icon: typeof LayoutDashboard; superadminOnly?: boolean };
+type NavItem = { href: string; label: string; icon: typeof LayoutDashboard; superadminOnly?: boolean; /** Hidden from read-only (viewer) logins. */ adminOnly?: boolean };
 
 const navGroups: { label: string; items: NavItem[] }[] = [
   {
@@ -60,6 +61,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
     label: "Website",
     items: [
       { href: "/admin/content", label: "Content", icon: Library },
+      { href: "/admin/posts", label: "Posts", icon: Newspaper, adminOnly: true },
       { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
     ],
   },
@@ -82,7 +84,7 @@ function SidebarNav({ user, badges, onNavigate }: { user: AdminShellUser; badges
           <p className="px-3 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{group.label}</p>
           <ul className="mt-2 space-y-0.5">
             {group.items
-              .filter((item) => !item.superadminOnly || user.role === "superadmin")
+              .filter((item) => (!item.superadminOnly || user.role === "superadmin") && (!item.adminOnly || user.role !== "viewer"))
               .map((item) => {
                 const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
                 const badge = badges[item.href] ?? 0;

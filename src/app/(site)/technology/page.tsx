@@ -2,12 +2,15 @@ import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentCard } from "@/components/blog/article-card";
+import { BlogTabs } from "@/components/blog/blog-tabs";
 import { Icon } from "@/components/shared/icon";
 import { PageHero } from "@/components/shared/page-hero";
 import { Reveal, Stagger, StaggerItem } from "@/components/shared/reveal";
 import { articleCover, getArticlesByCategory, getReadingTime } from "@/data/articles";
 import { articleCategories } from "@/data/categories";
+import { postPath } from "@/lib/post-options";
 import { createMetadata } from "@/lib/seo";
+import { getPublishedPosts } from "@/lib/server/public-posts";
 
 export const metadata: Metadata = createMetadata({
   title: "Technology Insights — AI, Machine Learning, SaaS & Cloud",
@@ -26,8 +29,9 @@ const topicIntros: Record<string, string> = {
   "business-technology": "Adopting technology strategically — from first pilots to policies that scale across a growing team.",
 };
 
-export default function TechnologyPage() {
+export default async function TechnologyPage() {
   const topics = articleCategories.filter((c) => c.isTechnologyTopic);
+  const posts = await getPublishedPosts();
 
   return (
     <>
@@ -39,9 +43,13 @@ export default function TechnologyPage() {
           </>
         }
         description="Explainers and analysis on AI, machine learning, SaaS, software development, cloud and business technology — written for professionals, not just engineers."
-        breadcrumbs={[{ name: "Technology", href: "/technology" }]}
+        breadcrumbs={[
+          { name: "Blog", href: "/blog" },
+          { name: "Technology", href: "/technology" },
+        ]}
       >
-        <nav aria-label="Technology topics" className="flex flex-wrap gap-2">
+        <BlogTabs active="/technology" />
+        <nav aria-label="Technology topics" className="mt-6 flex flex-wrap gap-2">
           {topics.map((t) => (
             <a key={t.slug} href={`#${t.slug}`} className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-4 py-2 text-sm font-medium text-foreground backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary">
               <Icon name={t.icon} className="h-4 w-4" />
@@ -53,7 +61,11 @@ export default function TechnologyPage() {
 
       <div className="container-site space-y-24 py-16">
         {topics.map((topic, index) => {
-          const topicArticles = getArticlesByCategory(topic.slug);
+          // File-based articles plus posts published in the admin under this topic, newest first.
+          const topicArticles = [
+            ...getArticlesByCategory(topic.slug).map((a) => ({ href: `/blog/${a.slug}`, title: a.title, excerpt: a.excerpt, cover: articleCover(a.slug), publishedAt: a.publishedAt, readingTime: getReadingTime(a) })),
+            ...posts.filter((p) => p.categories.includes(topic.slug)).map((p) => ({ href: postPath(p.slug), title: p.title, excerpt: p.excerpt, cover: p.cover, publishedAt: p.publishedAt, readingTime: p.readingTime })),
+          ].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
           return (
             <section key={topic.slug} aria-labelledby={topic.slug} className="grid gap-8 lg:grid-cols-[20rem_1fr]">
               <Reveal>
@@ -74,18 +86,8 @@ export default function TechnologyPage() {
               {topicArticles.length > 0 ? (
                 <Stagger className="grid gap-6 md:grid-cols-2">
                   {topicArticles.map((a) => (
-                    <StaggerItem key={a.slug}>
-                      <ContentCard
-                        item={{
-                          href: `/blog/${a.slug}`,
-                          title: a.title,
-                          excerpt: a.excerpt,
-                          cover: articleCover(a.slug),
-                          categoryLabel: topic.name,
-                          publishedAt: a.publishedAt,
-                          readingTime: getReadingTime(a),
-                        }}
-                      />
+                    <StaggerItem key={a.href}>
+                      <ContentCard item={{ ...a, categoryLabel: topic.name }} />
                     </StaggerItem>
                   ))}
                 </Stagger>

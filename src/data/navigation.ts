@@ -41,9 +41,16 @@ export const mainNav: NavItem[] = [
   },
   { label: "AI Automation", href: "/automation" },
   { label: "Services", href: "/services" },
-  { label: "How-To Guides", href: "/guides" },
-  { label: "Technology", href: "/technology" },
-  { label: "Blog", href: "/blog" },
+  {
+    // How-To Guides and Technology live inside the Blog section (dropdown + tabs on each page).
+    label: "Blog",
+    href: "/blog",
+    children: [
+      { label: "All Articles", href: "/blog", description: "Insights on AI, automation and technology", icon: "pen" },
+      { label: "How-To Guides", href: "/guides", description: "Step-by-step tutorials you can follow", icon: "compass" },
+      { label: "Technology", href: "/technology", description: "AI, machine learning, SaaS and cloud explained", icon: "cpu" },
+    ],
+  },
   { label: "About Us", href: "/about" },
   { label: "Contact Us", href: "/contact" },
 ];
@@ -106,3 +113,6 @@ export const footerGroups: FooterGroup[] = [
     ],
   },
 ];
+
+/** The Blog section's parts (All Articles, How-To Guides, Technology): the header dropdown and the tabs on each page. */
+export const blogSections = mainNav.find((item) => item.href === "/blog")?.children ?? [];

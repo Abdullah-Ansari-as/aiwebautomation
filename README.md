@@ -76,6 +76,19 @@ A client pastes one line before `</body>` on their website:
 
 Run `npm run db:setup` after deploying this version (new collections `assistants`, `chat_conversations`).
 
+## Posts (Website → Posts)
+
+A WordPress-style editor for blog articles at **/admin/posts** (super admin and `admin` team members; viewers don't see it).
+
+- **List**: All / Published / Draft / Scheduled / Trash with counts, search by title or slug, sort (newest, oldest, recently updated), 20 per page. Row actions: View/Preview, Edit, Duplicate, Trash, Restore, Delete permanently (only from Trash), each confirmed.
+- **Editor** (`/admin/posts/new`, `/admin/posts/[id]/edit`): title, permalink (auto from the title, editable, unique, can't reuse a file-based article's slug), excerpt, Tiptap rich text (H2–H4, bold/italic/underline/strike, lists, links, quotes, code, tables, images with alt + caption, undo/redo), featured image, a reorderable gallery, categories (built-in + new), tags, Rank Math-style SEO (focus keyword, title/description, canonical, robots, Open Graph, Twitter, Google preview, analysis score), status/author/date/visibility, scheduling, post format, discussion settings, featured flag, related posts, internal notes. Unsaved changes are guarded.
+- **Storage**: `posts` and `post_categories` collections. Content is saved as editor JSON and sanitised against an allowlist on save and again on render (no raw HTML). Images go to MongoDB GridFS (`media` bucket) via `POST /admin/media` (signed-in admins only, same-origin, rate-limited, real image bytes only, 4 MB max; the browser resizes to 2000 px WebP first) and are served from `/media/<key>/<name>` with immutable caching.
+- **Website**: published posts (and scheduled ones once their time passes) appear at `/blog/<slug>`, in the blog list, on matching Technology topics, in related articles and in the sitemap, with full metadata (canonical, robots, OG/Twitter, JSON-LD). Drafts, private, trashed and future posts render the not-found page with `noindex` and none of their content. Previews (`/admin/preview/posts/<id>`) need an admin session. File-based articles in `src/data/articles.ts` are untouched.
+
+Run `npm run db:setup` after deploying this version (validators for `posts`, `post_categories`, `media.files`; indexes are also created automatically on first connection). No new environment variables.
+
+**WordPress import** (`npm run import:wordpress`): reads `wordpress_posts_migration_package.json` (not in git) and imports the published posts into `posts` (Gutenberg HTML → editor JSON through the same sanitizer, Rank Math → SEO fields, categories/tags, dates). Images are read from `./wp-uploads` (the old site's `wp-content/uploads` folder) and stored in GridFS as ≤2000px WebP. Dry run by default; `--apply` writes, `--allow-missing-images` imports without missing files, `--write-redirects` regenerates `src/data/wordpress-redirects.json` (301s from `/<slug>`, earlier slugs and `/?p=<id>` in `next.config.ts`). Re-runs never duplicate posts, never touch posts edited in the admin or unrelated posts, and reuse uploaded images.
+
 ## Before launch
 
 - Fill in the `[bracketed]` placeholders in `src/data/legal.ts` and have the legal pages reviewed.

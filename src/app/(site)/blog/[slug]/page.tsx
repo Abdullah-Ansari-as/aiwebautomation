@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArticleLayout } from "@/components/blog/article-layout";
+import { PostArticle } from "@/components/blog/post-article";
 import { ServiceCta } from "@/components/services/service-cta";
 import { JsonLd } from "@/components/shared/json-ld";
 import {
@@ -14,14 +15,18 @@ import {
 import { getArticleCategory } from "@/data/categories";
 import { contentServiceMap, getService } from "@/data/services";
 import { getAuthor } from "@/data/site";
+import { postMetadata } from "@/lib/post-metadata";
 import { articleSchema } from "@/lib/schema";
+import { getPublishedPostBySlug } from "@/lib/server/public-posts";
 import { createMetadata } from "@/lib/seo";
 import { getToolsBySlugs } from "@/lib/tools";
 
 /**
- * Every slug is prerendered via generateStaticParams; allowing this segment to
- * block on `params` during client navigation keeps the full article/tool HTML
- * in the static output instead of a Suspense placeholder.
+ * File-based articles are prerendered via generateStaticParams; posts written
+ * in the admin (Website → Posts) render on demand from the database (cached,
+ * refreshed when a post is saved). Allowing this segment to block on
+ * `params` during client navigation keeps the full article HTML in the
+ * output instead of a Suspense placeholder.
  */
 export const instant = false;
 
@@ -32,7 +37,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const article = getArticle(slug);
-  if (!article) return { title: "Article not found" };
+  if (!article) {
+    const post = await getPublishedPostBySlug(slug);
+    return post ? postMetadata(post) : { title: "Article not found" };
+  }
   return createMetadata({
     title: article.title,
     description: article.excerpt,
@@ -49,7 +57,11 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
   const article = getArticle(slug);
-  if (!article) notFound();
+  if (!article) {
+    const post = await getPublishedPostBySlug(slug);
+    if (!post) notFound();
+    return <PostArticle post={post} />;
+  }
 
   const author = getAuthor(article.authorId);
   const service = getService(contentServiceMap[article.slug] ?? "");

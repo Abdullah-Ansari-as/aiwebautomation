@@ -34,6 +34,9 @@ export function ArticleLayout({
   readingTime,
   intro,
   sections,
+  body,
+  toc,
+  coverAlt,
   breadcrumbs,
   related,
   relatedTitle,
@@ -54,8 +57,13 @@ export function ArticleLayout({
   publishedAt: string;
   updatedAt?: string;
   readingTime: number;
-  intro: string;
-  sections: ContentSection[];
+  /** Structured body of file-based articles and guides… */
+  intro?: string;
+  sections?: ContentSection[];
+  /** …or a ready-rendered body (admin-written posts), with its own table of contents. */
+  body?: ReactNode;
+  toc?: { id: string; heading: string }[];
+  coverAlt?: string;
   breadcrumbs: BreadcrumbEntry[];
   related: ContentCardData[];
   relatedTitle: string;
@@ -106,7 +114,7 @@ export function ArticleLayout({
         </div>
         <div className="container-site mt-10 max-w-5xl">
           <div className="relative aspect-[1200/630] animate-fade-up overflow-hidden rounded-[1.5rem] border border-border shadow-lift [animation-delay:200ms]">
-            <Image src={cover} alt={`Illustration for “${title}”`} fill loading="eager" fetchPriority="high" sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover" />
+            <Image src={cover} alt={coverAlt ?? `Illustration for “${title}”`} fill loading="eager" fetchPriority="high" sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover" />
           </div>
         </div>
       </header>
@@ -114,13 +122,13 @@ export function ArticleLayout({
       <div className="container-site mt-14 grid gap-12 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_15rem]">
         <aside className="hidden lg:block">
           <div className="sticky top-28">
-            <TableOfContents items={sections.map((s) => ({ id: s.id, heading: s.heading }))} />
+            <TableOfContents items={toc ?? (sections ?? []).map((s) => ({ id: s.id, heading: s.heading }))} />
           </div>
         </aside>
 
         <div className="min-w-0 max-w-3xl">
           {beforeContent}
-          <ContentRenderer intro={intro} sections={sections} />
+          {body ?? <ContentRenderer intro={intro ?? ""} sections={sections ?? []} />}
 
           {tags.length > 0 && (
             <ul className="mt-12 flex flex-wrap gap-2" aria-label="Tags">

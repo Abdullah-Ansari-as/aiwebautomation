@@ -43,3 +43,7 @@ next-env.d.ts
 
 # local development database (npm run db:local)
 /.data/
+
+# WordPress migration inputs (database export + downloaded uploads folder): never commit
+/wordpress_posts_migration_package.json
+/wp-uploads/

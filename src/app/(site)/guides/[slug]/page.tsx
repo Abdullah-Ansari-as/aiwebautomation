@@ -71,6 +71,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
         sections={guide.sections}
         tags={guide.tags}
         breadcrumbs={[
+          { name: "Blog", href: "/blog" },
           { name: "How-To Guides", href: "/guides" },
           { name: guide.title, href: path },
         ]}

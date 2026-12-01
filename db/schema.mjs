@@ -25,6 +25,10 @@ export const COLLECTIONS = Object.freeze({
   analyticsVisitors: "analytics_visitors",
   assistants: "assistants",
   chatConversations: "chat_conversations",
+  posts: "posts",
+  postCategories: "post_categories",
+  // GridFS bucket "media" (uploaded images): the driver manages media.files + media.chunks.
+  mediaFiles: "media.files",
 });
 
 export const LEAD_KINDS = ["service", "sponsor"];
@@ -43,12 +47,16 @@ export const ASSISTANT_STATUS_VALUES = ["active", "paused"];
 export const WIDGET_POSITION_VALUES = ["right", "left"];
 export const CHAT_MODE_VALUES = ["ai", "basic"];
 export const CHAT_BASIC_STEP_VALUES = ["none", "ask_name", "ask_contact", "done"];
+export const POST_STATUS_VALUES = ["draft", "published", "scheduled", "private", "trash"];
+export const POST_FORMAT_VALUES = ["standard", "image", "gallery", "video", "quote", "link"];
 
 const string = (maxLength, extra = {}) => ({ bsonType: "string", maxLength, ...extra });
 const nullableString = (maxLength) => ({ bsonType: ["string", "null"], maxLength });
 const nullableDate = { bsonType: ["date", "null"] };
 const ipHash = { bsonType: ["string", "null"], pattern: "^[0-9a-f]{32}$" };
 const money = { bsonType: ["int", "long", "double"], minimum: 0 };
+/** An image reference (URL to an uploaded file), never the file itself. */
+const IMAGE_FIELD = { bsonType: ["object", "null"], additionalProperties: false, required: ["url", "alt", "caption", "width", "height"], properties: { url: string(500, { minLength: 1 }), alt: string(300), caption: string(300), width: { bsonType: ["int", "long", "null"] }, height: { bsonType: ["int", "long", "null"] } } };
 /** Builds a strict `$jsonSchema` validator where every listed property is required. */
 const strictObject = (properties) => ({
   $jsonSchema: { bsonType: "object", additionalProperties: false, required: Object.keys(properties), properties },
@@ -457,6 +465,93 @@ export const COLLECTION_SPECS = [
       { key: { key: 1 }, name: "key_unique", unique: true },
       { key: { assistantId: 1, createdAt: -1 }, name: "assistant_created" },
       { key: { assistantId: 1, "lead.capturedAt": -1 }, name: "assistant_leads", partialFilterExpression: { lead: { $type: "object" } } },
+    ],
+  },
+  {
+    // Articles written in the admin (Website → Posts). The original articles stay in src/data and are not stored here.
+    name: COLLECTIONS.posts,
+    validator: strictObject({
+      _id: { bsonType: "objectId" },
+      title: string(200, { minLength: 1 }),
+      slug: string(120, { pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" }),
+      excerpt: string(500),
+      // Rich-text body as sanitised editor JSON (rendered without raw HTML), plus plain text for search and reading time.
+      content: { bsonType: "object" },
+      contentText: string(300000),
+      featuredImage: IMAGE_FIELD,
+      gallery: { bsonType: "array", maxItems: 30, items: IMAGE_FIELD },
+      categories: { bsonType: "array", maxItems: 10, items: string(60, { minLength: 1 }) },
+      tags: { bsonType: "array", maxItems: 20, items: string(40, { minLength: 1 }) },
+      status: { enum: POST_STATUS_VALUES },
+      // Status before the post was moved to Trash, so Restore puts it back.
+      statusBeforeTrash: { enum: [...POST_STATUS_VALUES, null] },
+      visibility: { enum: ["public", "private"] },
+      authorId: string(60, { minLength: 1 }),
+      authorName: string(120, { minLength: 1 }),
+      // Published or scheduled moment (UTC). Public pages show a post only when status allows it and this is in the past.
+      publishedAt: nullableDate,
+      deletedAt: nullableDate,
+      postFormat: { enum: POST_FORMAT_VALUES },
+      formatUrl: nullableString(500),
+      allowComments: { bsonType: "bool" },
+      allowTrackbacks: { bsonType: "bool" },
+      isFeatured: { bsonType: "bool" },
+      readingTime: { bsonType: ["int", "long"], minimum: 1 },
+      internalNotes: string(4000),
+      relatedSlugs: { bsonType: "array", maxItems: 6, items: string(120) },
+      seo: {
+        bsonType: "object",
+        additionalProperties: false,
+        required: ["title", "description", "focusKeyword", "additionalKeywords", "canonicalUrl", "robotsIndex", "robotsFollow", "ogTitle", "ogDescription", "ogImage", "twitterTitle", "twitterDescription", "twitterImage"],
+        properties: {
+          title: string(200),
+          description: string(400),
+          focusKeyword: string(100),
+          additionalKeywords: { bsonType: "array", maxItems: 10, items: string(100) },
+          canonicalUrl: nullableString(500),
+          robotsIndex: { bsonType: "bool" },
+          robotsFollow: { bsonType: "bool" },
+          ogTitle: string(200),
+          ogDescription: string(400),
+          ogImage: nullableString(500),
+          twitterTitle: string(200),
+          twitterDescription: string(400),
+          twitterImage: nullableString(500),
+        },
+      },
+      createdBy: string(254),
+      updatedBy: string(254),
+      createdAt: { bsonType: "date" },
+      updatedAt: { bsonType: "date" },
+    }),
+    indexes: [
+      { key: { slug: 1 }, name: "slug_unique", unique: true },
+      { key: { status: 1, publishedAt: -1 }, name: "status_published" },
+      { key: { createdAt: -1 }, name: "created_desc" },
+      { key: { updatedAt: -1 }, name: "updated_desc" },
+      { key: { publishedAt: -1 }, name: "published_desc" },
+      { key: { categories: 1 }, name: "categories" },
+    ],
+  },
+  {
+    // Categories created in the admin, in addition to the built-in article categories in src/data/categories.ts.
+    name: COLLECTIONS.postCategories,
+    validator: strictObject({
+      _id: { bsonType: "objectId" },
+      slug: string(60, { pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" }),
+      name: string(60, { minLength: 2 }),
+      createdBy: string(254),
+      createdAt: { bsonType: "date" },
+    }),
+    indexes: [{ key: { slug: 1 }, name: "slug_unique", unique: true }],
+  },
+  {
+    // GridFS file records for uploaded images. The driver owns this shape, so the validator only requires an object.
+    name: COLLECTIONS.mediaFiles,
+    validator: { $jsonSchema: { bsonType: "object" } },
+    indexes: [
+      { key: { "metadata.key": 1 }, name: "key_unique", unique: true, partialFilterExpression: { "metadata.key": { $type: "string" } } },
+      { key: { uploadDate: -1 }, name: "uploaded_desc" },
     ],
   },
 ];

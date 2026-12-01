@@ -13,7 +13,7 @@ export const siteConfig = {
   description:
     "Discover the best AI tools, learn practical automation workflows and stay ahead with clear, independent guides on AI and technology.",
   /** Placeholder inbox — replace with the real address before launch. */
-  email: "hello@webaiautomation.com",
+  email: "hannah@webaiautomation.com",
   locale: "en_US",
   twitterHandle: "@webaiautomation",
   /** Year the publication started, used in the footer copyright range. */

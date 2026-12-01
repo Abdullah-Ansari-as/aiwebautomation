@@ -34,7 +34,7 @@ export const infoPages: InfoPage[] = [
         id: "who-we-are",
         heading: "Who we are",
         blocks: [
-          p("WebAIAutomation.com is operated by **[Legal entity name]**, **[registered address]**. You can contact us about privacy at [hello@webaiautomation.com](mailto:hello@webaiautomation.com)."),
+          p("WebAIAutomation.com is operated by **[Legal entity name]**, **[registered address]**. You can contact us about privacy at [hannah@webaiautomation.com](mailto:hannah@webaiautomation.com)."),
         ],
       },
       {
@@ -307,7 +307,7 @@ export const infoPages: InfoPage[] = [
         id: "how-to-pitch",
         heading: "How to pitch",
         blocks: [
-          p("Send a short pitch through our [contact form](/contact) with the topic \"Other\" or email [hello@webaiautomation.com](mailto:hello@webaiautomation.com). Include a working title, a three-to-five point outline, why you're the right person to write it, and links to previous writing."),
+          p("Send a short pitch through our [contact form](/contact) with the topic \"Other\" or email [hannah@webaiautomation.com](mailto:hannah@webaiautomation.com). Include a working title, a three-to-five point outline, why you're the right person to write it, and links to previous writing."),
         ],
       },
     ],
@@ -345,7 +345,7 @@ export const infoPages: InfoPage[] = [
         id: "get-in-touch",
         heading: "Get in touch",
         blocks: [
-          p("Send a sponsorship inquiry using the [form below](#sponsor-inquiry), or email [hello@webaiautomation.com](mailto:hello@webaiautomation.com). Tell us about your product, the audience you want to reach and your timing, and we'll reply with availability."),
+          p("Send a sponsorship inquiry using the [form below](#sponsor-inquiry), or email [hannah@webaiautomation.com](mailto:hannah@webaiautomation.com). Tell us about your product, the audience you want to reach and your timing, and we'll reply with availability."),
         ],
       },
     ],

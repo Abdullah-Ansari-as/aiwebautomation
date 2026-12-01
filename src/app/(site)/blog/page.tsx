@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { ContentCard } from "@/components/blog/article-card";
+import { BlogTabs } from "@/components/blog/blog-tabs";
 import { ContentExplorer } from "@/components/blog/content-explorer";
 import { JsonLd } from "@/components/shared/json-ld";
 import { PageHero } from "@/components/shared/page-hero";
-import { articleCover, articles, getFeaturedArticle, getReadingTime, toArticleSummary } from "@/data/articles";
+import { articles, toArticleSummary } from "@/data/articles";
 import { articleCategories, getArticleCategory } from "@/data/categories";
+import { postPath } from "@/lib/post-options";
 import { itemListSchema } from "@/lib/schema";
+import { getCustomCategories, getPublishedPosts } from "@/lib/server/public-posts";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
@@ -15,14 +18,26 @@ export const metadata: Metadata = createMetadata({
   path: "/blog",
 });
 
-export default function BlogPage() {
-  const featured = getFeaturedArticle();
-  const rest = articles.filter((a) => a.slug !== featured.slug).map(toArticleSummary);
-  const usedCategories = articleCategories.filter((c) => articles.some((a) => a.category === c.slug));
+export default async function BlogPage() {
+  // Articles from src/data plus posts published in the admin (Website → Posts), newest first.
+  const [posts, customCategories] = await Promise.all([getPublishedPosts(), getCustomCategories()]);
+  const categoryName = (slug: string | undefined) => (slug ? (getArticleCategory(slug as never)?.name ?? customCategories.find((c) => c.slug === slug)?.name ?? "Article") : "Article");
+
+  type Entry = { slug: string; href: string; title: string; excerpt: string; cover: string; category: string; publishedAt: string; sortKey: string; readingTime: number; tags: string[]; featured: boolean };
+  const entries: Entry[] = [
+    ...posts.map((p) => ({ slug: p.slug, href: postPath(p.slug), title: p.title, excerpt: p.excerpt, cover: p.cover, category: p.categories[0] ?? "", publishedAt: p.publishedAt, sortKey: p.publishedTimestamp, readingTime: p.readingTime, tags: p.tags, featured: p.isFeatured })),
+    ...articles.map(toArticleSummary).map((a) => ({ slug: a.slug, href: `/blog/${a.slug}`, title: a.title, excerpt: a.excerpt, cover: a.cover, category: a.category as string, publishedAt: a.publishedAt, sortKey: a.publishedAt, readingTime: a.readingTime, tags: a.tags, featured: false })),
+  ].sort((a, b) => b.sortKey.localeCompare(a.sortKey));
+
+  // A post marked "Featured" in the admin takes the spotlight; otherwise the newest article, so the latest post always comes first.
+  const featured = entries.find((e) => e.featured) ?? entries[0];
+  const rest = entries.filter((e) => e !== featured);
+  const usedSlugs = new Set(entries.map((e) => e.category).filter(Boolean));
+  const usedCategories = [...articleCategories.filter((c) => usedSlugs.has(c.slug)).map((c) => ({ slug: c.slug as string, name: c.name })), ...customCategories.filter((c) => usedSlugs.has(c.slug))];
 
   return (
     <>
-      <JsonLd data={itemListSchema("WebAIAutomation Blog", articles.map((a) => ({ name: a.title, href: `/blog/${a.slug}` })))} />
+      <JsonLd data={itemListSchema("WebAIAutomation Blog", entries.map((e) => ({ name: e.title, href: e.href })))} />
       <PageHero
         eyebrow="The WebAIAutomation blog"
         title={
@@ -32,7 +47,9 @@ export default function BlogPage() {
         }
         description="Clear explanations, fair comparisons and practical advice — written to help you make better decisions about the tools you use."
         breadcrumbs={[{ name: "Blog", href: "/blog" }]}
-      />
+      >
+        <BlogTabs active="/blog" />
+      </PageHero>
       <div className="container-site py-12">
         <section aria-labelledby="featured-article">
           <h2 id="featured-article" className="sr-only">
@@ -43,13 +60,13 @@ export default function BlogPage() {
             priority
             headingLevel="h2"
             item={{
-              href: `/blog/${featured.slug}`,
+              href: featured.href,
               title: featured.title,
               excerpt: featured.excerpt,
-              cover: articleCover(featured.slug),
-              categoryLabel: `Featured · ${getArticleCategory(featured.category)?.name ?? "Article"}`,
+              cover: featured.cover,
+              categoryLabel: `Featured · ${categoryName(featured.category)}`,
               publishedAt: featured.publishedAt,
-              readingTime: getReadingTime(featured),
+              readingTime: featured.readingTime,
             }}
           />
         </section>
@@ -61,17 +78,17 @@ export default function BlogPage() {
           <ContentExplorer
             noun="articles"
             searchLabel="Search articles"
-            categories={usedCategories.map((c) => ({ slug: c.slug, name: c.name }))}
-            items={rest.map((a) => ({
-              href: `/blog/${a.slug}`,
-              title: a.title,
-              excerpt: a.excerpt,
-              cover: a.cover,
-              categoryLabel: getArticleCategory(a.category)?.name ?? "Article",
-              categorySlug: a.category,
-              publishedAt: a.publishedAt,
-              readingTime: a.readingTime,
-              searchText: a.tags.join(" "),
+            categories={usedCategories}
+            items={rest.map((e) => ({
+              href: e.href,
+              title: e.title,
+              excerpt: e.excerpt,
+              cover: e.cover,
+              categoryLabel: categoryName(e.category),
+              categorySlug: e.category,
+              publishedAt: e.publishedAt,
+              readingTime: e.readingTime,
+              searchText: e.tags.join(" "),
             }))}
           />
         </section>
