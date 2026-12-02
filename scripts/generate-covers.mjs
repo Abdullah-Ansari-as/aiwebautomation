@@ -113,8 +113,6 @@ function svgFor(slug, category) {
 }
 
 const jobs = [
-  { file: "src/data/content/articles-a.ts", dir: "public/images/blog" },
-  { file: "src/data/content/articles-b.ts", dir: "public/images/blog" },
   { file: "src/data/content/guides-content.ts", dir: "public/images/guides" },
 ];
 

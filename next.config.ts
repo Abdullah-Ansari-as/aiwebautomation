@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 import wordpressPosts from "./src/data/wordpress-redirects.json";
 
+/** Built-in demo articles removed on 2026-12-03; their URLs now go to the blog. */
+const removedDemoArticles = [
+  "machine-learning-basics-for-business", "how-ai-is-changing-saas", "ai-coding-assistants-for-developers", "cloud-ai-platforms-explained",
+  "ai-adoption-roadmap-for-small-business", "responsible-ai-use-at-work", "best-ai-writing-tools-compared", "chatgpt-vs-claude-vs-gemini",
+  "what-is-ai-workflow-automation", "zapier-vs-make-vs-n8n", "ai-productivity-habits-for-teams", "how-large-language-models-work",
+];
+
 /** Articles imported from the old WordPress site (scripts/import-wordpress.mjs --write-redirects). */
 const wordpressRedirects: { id: string; slug: string; oldSlugs?: string[]; skipSlugPath?: boolean }[] = wordpressPosts;
 
@@ -35,6 +42,7 @@ const nextConfig: NextConfig = {
       { source: "/admin/categories", destination: "/admin/content?tab=categories", permanent: false },
       // Browsers still ask for /favicon.ico; the site icon is app/icon.svg.
       { source: "/favicon.ico", destination: "/icon.svg", permanent: true },
+      ...removedDemoArticles.map((slug) => ({ source: `/blog/${slug}`, destination: "/blog", permanent: true })),
       // Old WordPress article URLs (/<slug>/, earlier slugs and ?p=<id> short links) → the imported posts, as 301s.
       ...wordpressRedirects.flatMap((post) => [
         ...[...(post.skipSlugPath ? [] : [post.slug]), ...(post.oldSlugs ?? [])].map((from) => ({ source: `/${from}`, destination: `/blog/${post.slug}`, statusCode: 301 })),

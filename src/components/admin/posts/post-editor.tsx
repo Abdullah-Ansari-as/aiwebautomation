@@ -457,7 +457,7 @@ export function PostEditor(props: PostEditorProps) {
         </Section>
 
         {/* Content */}
-        <Section title="Content" description={`${words.toLocaleString("en-US")} words · about ${readingTimeFromText(values.contentText)} min read`} id="post-content-section">
+        <Section title="Content" description={words > 0 ? `${words.toLocaleString("en-US")} ${words === 1 ? "word" : "words"} · about ${readingTimeFromText(values.contentText)} min read` : "Start writing below. Word count and reading time appear as you type."} id="post-content-section">
           <RichTextEditor id="post-content" initialContent={values.content} invalid={Boolean(errors.content)} onError={fail} onChange={(content, contentText) => setValues((v) => ({ ...v, content, contentText }))} />
           {errors.content && (
             <p role="alert" className="text-sm text-danger">
@@ -729,7 +729,7 @@ export function PostEditor(props: PostEditorProps) {
           <dl className="space-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
             <div className="flex justify-between">
               <dt>Reading time</dt>
-              <dd>{readingTimeFromText(values.contentText)} min</dd>
+              <dd>{words > 0 ? `${readingTimeFromText(values.contentText)} min` : "—"}</dd>
             </div>
             {props.createdAt && (
               <div className="flex justify-between">

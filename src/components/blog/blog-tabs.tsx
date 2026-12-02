@@ -1,13 +1,10 @@
 import Link from "next/link";
 import { Icon } from "@/components/shared/icon";
 import { articles } from "@/data/articles";
-import { articleCategories } from "@/data/categories";
 import { blogSections } from "@/data/navigation";
 import { guides } from "@/data/guides";
-import { getPublishedPosts } from "@/lib/server/public-posts";
+import { getPublishedPosts, isGuidePost, isTechnologyPost } from "@/lib/server/public-posts";
 import { cn } from "@/lib/utils";
-
-const technologyTopics = new Set<string>(articleCategories.filter((c) => c.isTechnologyTopic).map((c) => c.slug));
 
 /** Short labels so all three tabs fit on a phone screen. */
 const shortLabels: Record<string, string> = { "/blog": "Articles", "/guides": "Guides", "/technology": "Technology" };
@@ -22,8 +19,8 @@ export async function BlogTabs({ active }: { active: "/blog" | "/guides" | "/tec
   // How many items each section holds (file-based articles + published posts), shown on its tab.
   const counts: Record<string, number> = {
     "/blog": articles.length + posts.length,
-    "/guides": guides.length,
-    "/technology": articles.filter((a) => technologyTopics.has(a.category)).length + posts.filter((p) => p.categories.some((c) => technologyTopics.has(c))).length,
+    "/guides": guides.length + posts.filter(isGuidePost).length,
+    "/technology": articles.filter((a) => isTechnologyPost({ categories: [a.category] })).length + posts.filter(isTechnologyPost).length,
   };
   return (
     <nav aria-label="Blog sections" className="max-w-full overflow-x-auto pb-1">

@@ -8,6 +8,7 @@ import { SectionHeader } from "@/components/shared/section-header";
 import { articles } from "@/data/articles";
 import { toolCategories } from "@/data/categories";
 import { guides } from "@/data/guides";
+import { getPublishedPosts } from "@/lib/server/public-posts";
 import { siteConfig } from "@/data/site";
 import { tools } from "@/data/tools";
 import { utilities } from "@/data/utilities";
@@ -34,11 +35,12 @@ const process = [
   { step: "Review & update", text: "Editors check accuracy before publishing and revisit listings as products change." },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const postCount = (await getPublishedPosts()).length;
   const stats = [
     { label: "AI tools listed", value: tools.length },
     { label: "Tool categories", value: toolCategories.length },
-    { label: "Articles & guides", value: articles.length + guides.length },
+    { label: "Articles & guides", value: articles.length + postCount + guides.length },
     { label: "Free utilities", value: utilities.length },
   ];
 
