@@ -287,7 +287,8 @@ export default function RichTextEditor({
   });
 
   return (
-    <div className={cn("overflow-hidden rounded-xl border bg-surface", invalid ? "border-danger" : "border-border-strong")}>
+    // overflow-clip (not overflow-hidden) so the sticky toolbar sticks to the page instead of being pushed down inside this box.
+    <div className={cn("overflow-clip rounded-xl border bg-surface", invalid ? "border-danger" : "border-border-strong")}>
       {editor ? (
         <>
           <Toolbar editor={editor} onImageError={onError} />

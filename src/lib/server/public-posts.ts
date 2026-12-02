@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { COLLECTIONS } from "../../../db/schema.mjs";
+import { articleCategories } from "@/data/categories";
 import type { PostDoc } from "@/lib/post-content";
 import { isValidSlug, type PostFormat } from "@/lib/post-options";
 import { logServerError } from "./log";
@@ -17,6 +18,17 @@ import type { PostDocument, PostImage, PostSeo } from "./posts";
  * on time because the cache lifetime is cut to end at the next scheduled
  * publish time.
  */
+
+/** Posts in this category are listed on the How-To Guides tab (/guides). */
+export const GUIDE_POST_CATEGORY = "how-to-guides";
+const technologyCategories = new Set<string>(["technology", ...articleCategories.filter((c) => c.isTechnologyTopic).map((c) => c.slug)]);
+/** Posts listed on the Technology tab (/technology): the "technology" category or one of the technology topics. */
+export function isTechnologyPost(post: { categories: string[] }): boolean {
+  return post.categories.some((c) => technologyCategories.has(c));
+}
+export function isGuidePost(post: { categories: string[] }): boolean {
+  return post.categories.includes(GUIDE_POST_CATEGORY);
+}
 
 /** Cover used when a post has no featured image (the site's generated social image). */
 export const DEFAULT_POST_COVER = "/opengraph-image";

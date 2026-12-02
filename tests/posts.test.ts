@@ -249,8 +249,11 @@ describe("creating and publishing posts", () => {
     expect(bad.ok).toBe(false);
     if (!bad.ok) expect(Object.keys(bad.fieldErrors ?? {}).sort()).toEqual(["canonicalUrl", "categories", "formatUrl", "ogImage", "slug", "title"]);
 
-    const reserved = await actions.savePostAction(null, "draft", payload({ title: "Clash", slug: articles[0].slug, slugTouched: true }));
-    expect(reserved.ok === false && reserved.fieldErrors?.slug).toMatch(/existing article/);
+    // URLs of file-based articles are reserved (there are none since the demo articles were removed).
+    for (const article of articles.slice(0, 1)) {
+      const reserved = await actions.savePostAction(null, "draft", payload({ title: "Clash", slug: article.slug, slugTouched: true }));
+      expect(reserved.ok === false && reserved.fieldErrors?.slug).toMatch(/existing article/);
+    }
 
     await create("draft", { title: "Unique Title", slug: "unique-title", slugTouched: true });
     const taken = await actions.savePostAction(null, "draft", payload({ title: "Another", slug: "unique-title", slugTouched: true }));

@@ -1,12 +1,13 @@
 import type { Article } from "@/types";
-import { articlesA } from "./content/articles-a";
-import { articlesB } from "./content/articles-b";
 import { readingTimeFromSections } from "@/lib/utils";
 
-/** All blog articles, newest first. */
-export const articles: Article[] = [...articlesA, ...articlesB].sort((a, b) =>
-  b.publishedAt.localeCompare(a.publishedAt),
-);
+/**
+ * File-based blog articles. The built-in demo articles were removed on
+ * 2026-12-03 (their old URLs redirect to /blog, see next.config.ts): every
+ * article on the site now comes from Website → Posts in the admin. The helpers
+ * below stay so a file-based article could still be added here later.
+ */
+export const articles: Article[] = [];
 
 export type ArticleSummary = Omit<Article, "sections" | "intro"> & {
   readingTime: number;

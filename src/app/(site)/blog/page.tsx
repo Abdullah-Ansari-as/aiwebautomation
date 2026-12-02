@@ -55,7 +55,9 @@ export default async function BlogPage() {
         <BlogTabs active="/blog" />
       </PageHero>
       <div className="container-site py-12">
-        <section aria-labelledby="featured-article">
+        {!featured && <p className="rounded-[var(--radius-card)] border border-dashed border-border p-8 text-muted-foreground">New articles are on the way.</p>}
+        {featured && (
+          <section aria-labelledby="featured-article">
           <h2 id="featured-article" className="sr-only">
             Featured article
           </h2>
@@ -73,7 +75,8 @@ export default async function BlogPage() {
               readingTime: featured.readingTime,
             }}
           />
-        </section>
+          </section>
+        )}
 
         <section className="mt-16" aria-labelledby="latest-articles">
           <h2 id="latest-articles" className="mb-6 text-2xl font-semibold tracking-tight text-foreground">
