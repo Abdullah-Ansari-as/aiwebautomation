@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronRight, Globe, Pencil, Phone, Mail } from "lucide-react";
+import { ArrowLeft, ChevronRight, ExternalLink, Globe, Pencil, Phone, Mail } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +8,8 @@ import { Card } from "@/components/admin/admin-ui";
 import { TestChat } from "@/components/admin/assistant-tools";
 import { ActionButton, CopyButton } from "@/components/admin/controls";
 import { Badge } from "@/components/shared/badge";
-import { deleteAssistantAction, setSiteAssistantAction } from "@/lib/actions/assistants";
+import { deleteAssistantAction, setAssistantStatusAction, setSiteAssistantAction } from "@/lib/actions/assistants";
+import { rotatePortalLinkAction } from "@/lib/actions/portal";
 import { embedSnippet } from "@/lib/assistant-options";
 import { hasRole } from "@/lib/auth/roles";
 import { requireAdmin } from "@/lib/auth/session";
@@ -16,6 +17,7 @@ import { getAssistantModel, isAiConfigured } from "@/lib/server/ai-assistant";
 import { getAppUrl } from "@/lib/server/app-url";
 import { getAssistant, getAssistantStats, getTodayUsage, listConversations, startOfMonth, type ConversationSummary } from "@/lib/server/assistants";
 import { isDatabaseConfigured } from "@/lib/server/mongodb";
+import { getPortalLink, portalPath } from "@/lib/server/portal";
 import { getBusinessSettings } from "@/lib/server/settings";
 import { formatDateTime } from "@/lib/utils";
 
@@ -38,16 +40,18 @@ export default async function AssistantPage({ params }: PageProps<"/admin/assist
   if (!assistant) notFound();
 
   const monthStart = startOfMonth();
-  const [month, today, leads, conversations, settings] = await Promise.all([
+  const [month, today, leads, conversations, settings, portal] = await Promise.all([
     getAssistantStats(assistant.id, monthStart),
     getTodayUsage(assistant.id),
     listConversations(assistant.id, { leadsOnly: true, limit: 20 }),
     listConversations(assistant.id, { limit: 20 }),
     getBusinessSettings(),
+    getPortalLink(assistant.id),
   ]);
   const canWrite = hasRole(session.role, "admin");
   const appUrl = getAppUrl();
   const snippet = embedSnippet(appUrl, assistant.publicId);
+  const portalUrl = portal ? `${appUrl}${portalPath(portal.token)}` : null;
   const onSite = settings.siteAssistantId === assistant.publicId;
   const monthName = monthStart.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
   const leadsGoTo = assistant.notifyEmail ?? assistant.clientEmail ?? "your notification email";
@@ -88,7 +92,18 @@ Your assistant answered visitors instantly, 24/7, including evenings and weekend
         }
       />
 
-      {assistant.status === "paused" && <Notice>This assistant is paused, so the chat is hidden on the website. Edit it and set the status to Active to turn it back on.</Notice>}
+      {assistant.status === "paused" && (
+        <Notice>
+          <span className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <span>This assistant is paused, so the chat is hidden on the website. Check the details and try the test chat, then switch it on.</span>
+            {canWrite && (
+              <ActionButton action={setAssistantStatusAction.bind(null, assistant.id, "active")} variant="primary" className="shrink-0">
+                Activate assistant
+              </ActionButton>
+            )}
+          </span>
+        </Notice>
+      )}
       {assistant.allowedOrigins.length === 0 && (
         <Notice>
           This assistant isn&apos;t locked to a website yet, so anyone who copies the install code could use it. Once it&apos;s live, edit it and add the client&apos;s domain under <strong>Allowed websites</strong>.
@@ -210,6 +225,34 @@ Your assistant answered visitors instantly, 24/7, including evenings and weekend
               <pre className="whitespace-pre-wrap rounded-xl border border-border bg-surface-muted/60 p-3 font-sans text-xs leading-relaxed text-foreground">{report}</pre>
               <CopyButton value={report} label="Copy report" />
               <p className="text-xs text-muted-foreground">Send it with the monthly invoice: it shows the client what they&apos;re paying for.</p>
+            </div>
+          </Card>
+
+          <Card title="Client portal">
+            <div className="space-y-3 p-5">
+              <p className="text-sm text-muted-foreground">A private, read-only page for the client: this month&apos;s numbers, every lead, full chat transcripts and a CSV download. No login needed.</p>
+              {portalUrl ? (
+                <>
+                  <pre className="overflow-x-auto rounded-xl border border-border bg-surface-muted/60 p-3 font-mono text-xs text-foreground">
+                    <code data-testid="portal-link">{portalUrl}</code>
+                  </pre>
+                  <CopyButton value={portalUrl} label="Copy portal link" className="w-full" />
+                  <a href={portalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 text-sm text-primary hover:underline">
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" /> Open portal
+                  </a>
+                  {canWrite && (
+                    <ActionButton action={rotatePortalLinkAction.bind(null, assistant.id)} confirm="Create a new portal link? The old link stops working immediately.">
+                      New link (old one stops working)
+                    </ActionButton>
+                  )}
+                </>
+              ) : (
+                canWrite && (
+                  <ActionButton action={rotatePortalLinkAction.bind(null, assistant.id)} variant="primary">
+                    Create portal link
+                  </ActionButton>
+                )
+              )}
             </div>
           </Card>
 

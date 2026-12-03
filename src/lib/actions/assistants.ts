@@ -6,7 +6,7 @@ import { ASSISTANT_DEFAULTS, ASSISTANT_LIMITS, ASSISTANT_STATUSES, WIDGET_POSITI
 import { isOneOf } from "@/lib/inquiry-options";
 import { cleanText, normalizeEmail } from "@/lib/sanitize";
 import { logActivity } from "@/lib/server/activity";
-import { createAssistant, deleteAssistant, isPublicId, updateAssistant, type AssistantInput } from "@/lib/server/assistants";
+import { createAssistant, deleteAssistant, isPublicId, setAssistantStatus, updateAssistant, type AssistantInput } from "@/lib/server/assistants";
 import { isObjectIdString } from "@/lib/server/ids";
 import { logServerError } from "@/lib/server/log";
 import { saveSiteAssistant } from "@/lib/server/settings";
@@ -122,6 +122,22 @@ export async function deleteAssistantAction(assistantId: string): Promise<Action
     return { error: FAILED };
   }
   return { ok: true, message: "Assistant deleted.", redirectTo: "/admin/assistants" };
+}
+
+/** Quick Active / Paused switch (e.g. "Activate" after reviewing an onboarding draft). */
+export async function setAssistantStatusAction(assistantId: string, status: string): Promise<ActionState> {
+  const session = await requireAdmin("admin");
+  if (!isObjectIdString(assistantId) || !isOneOf(ASSISTANT_STATUSES, status)) return { error: "Invalid assistant." };
+  try {
+    const result = await setAssistantStatus(assistantId, status);
+    if (!result.ok) return { error: result.error };
+    await logActivity(actorLabel(session), "assistant.status", `${status === "active" ? "Activated" : "Paused"} AI assistant ${result.name}`, `/admin/assistants/${assistantId}`);
+  } catch (error) {
+    logServerError("[assistants] status change failed", error);
+    return { error: FAILED };
+  }
+  refresh();
+  return { ok: true, message: status === "active" ? "Assistant is live. Send the install code to the client." : "Assistant paused. The chat is hidden on the website." };
 }
 
 /** Shows this assistant on the owner's own website (or removes it with an empty id). */

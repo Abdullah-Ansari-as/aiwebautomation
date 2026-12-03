@@ -2,7 +2,7 @@
 
 Ye kaam aap ne approve kiye hain lekin "baad mein" ke liye rakhe hain. Jab kahein, yahin se shuru karenge.
 
-## 1. Client onboarding form (approve hua: 29 Nov 2026)
+## 1. Client onboarding form (approve hua: 29 Nov 2026) ✅ ban gaya 3 Dec 2026 (dekhein [2026-12-03](2026-12-03.md))
 **Masla:** har naye client ke liye aapko khud uske business ki maloomat (services, prices, area, timings, FAQs) assistant form mein bharni padti hai, ~15 minute.
 
 **Hal:**
@@ -19,7 +19,7 @@ Ye kaam aap ne approve kiye hain lekin "baad mein" ke liye rakhe hain. Jab kahei
 
 **Faide:** aapka waqt bachta hai, maloomat client ki apni zabani hoti hai (kam ghaltiyan), aur client ko service professional lagti hai.
 
-## 2. Client portal (approve hua: 30 Nov 2026)
+## 2. Client portal (approve hua: 30 Nov 2026) ✅ ban gaya 3 Dec 2026 (dekhein [2026-12-03](2026-12-03.md))
 **Masla:** client (jaise plumber) ko leads sirf email se milti hain, aur wo bhi Resend domain verify hone ke baad. Us ke paas apni saari chats aur leads dekhne ki koi jagah nahi. Admin ka Team login dena ghalat hai, kyunke us mein saare clients ka data khul jata hai.
 
 **Hal:**

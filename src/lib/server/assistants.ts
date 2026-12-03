@@ -194,18 +194,36 @@ export async function createAssistant(input: AssistantInput): Promise<SaveAssist
   await requireAdmin("admin");
   const clientId = await resolveClientId(input.clientId);
   if (clientId === false) return { ok: false, error: "That client no longer exists." };
+  const id = await insertAssistant({ ...input, clientId });
+  return { ok: true, id: id.toHexString() };
+}
+
+/**
+ * Inserts an assistant with a fresh public id. No session check: callers are
+ * `createAssistant` (admin) and the onboarding form, which validate first.
+ */
+export async function insertAssistant(input: Omit<AssistantDocument, "_id" | "publicId" | "createdAt" | "updatedAt">): Promise<ObjectId> {
   const now = new Date();
   const collection = await assistantsCollection();
   for (let attempt = 0; ; attempt++) {
-    const doc: AssistantDocument = { ...input, _id: new ObjectId(), publicId: newPublicId(), clientId, createdAt: now, updatedAt: now };
+    const doc: AssistantDocument = { ...input, _id: new ObjectId(), publicId: newPublicId(), createdAt: now, updatedAt: now };
     try {
       await collection.insertOne(doc);
-      return { ok: true, id: doc._id.toHexString() };
+      return doc._id;
     } catch (error) {
       // A duplicate public id is practically impossible; retry with a new one just in case.
       if ((error as { code?: number }).code !== 11000 || attempt >= 3) throw error;
     }
   }
+}
+
+/** Active / Paused switch (the quick "Activate" button after onboarding). */
+export async function setAssistantStatus(id: string, status: AssistantStatus): Promise<{ ok: true; name: string } | { ok: false; error: string }> {
+  await requireAdmin("admin");
+  const _id = toObjectId(id);
+  if (!_id) return { ok: false, error: "This assistant no longer exists." };
+  const doc = await (await assistantsCollection()).findOneAndUpdate({ _id }, { $set: { status, updatedAt: new Date() } }, { returnDocument: "after" });
+  return doc ? { ok: true, name: doc.name } : { ok: false, error: "This assistant no longer exists." };
 }
 
 export async function updateAssistant(id: string, input: AssistantInput): Promise<SaveAssistantResult> {
@@ -218,7 +236,7 @@ export async function updateAssistant(id: string, input: AssistantInput): Promis
   return result.matchedCount === 1 ? { ok: true, id } : { ok: false, error: "This assistant no longer exists." };
 }
 
-/** Deletes the assistant and its chat history. The embed code stops working immediately. */
+/** Deletes the assistant, its chat history and its portal link. The embed code stops working immediately. */
 export async function deleteAssistant(id: string): Promise<{ ok: true; name: string } | { ok: false; error: string }> {
   await requireAdmin("admin");
   const _id = toObjectId(id);
@@ -226,6 +244,8 @@ export async function deleteAssistant(id: string): Promise<{ ok: true; name: str
   const doc = await (await assistantsCollection()).findOneAndDelete({ _id });
   if (!doc) return { ok: false, error: "This assistant no longer exists." };
   await (await conversationsCollection()).deleteMany({ assistantId: _id });
+  // The client's portal link stops working with the assistant.
+  await (await getCollection(COLLECTIONS.portalLinks)).deleteMany({ assistantId: _id });
   return { ok: true, name: doc.name };
 }
 

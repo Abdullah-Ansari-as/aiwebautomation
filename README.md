@@ -52,6 +52,7 @@ npm run email:test # send one real test email through Resend (optionally: -- you
 | **Leads** | Quote and sponsor requests. Status pipeline, internal notes, CSV export, **Convert to client** (marks the lead Won). |
 | **Clients** | Paying clients with plan, currency (USD/GBP/AUD/EUR/CAD), monthly fee, setup fee, billing day, status. Active clients' fees = MRR. |
 | **AI assistants** | Website chat assistants for clients (the "AI Lead Response" plan): business info, greeting, colours, allowed websites, daily cost limit. One-line install code, live test chat, conversations, captured leads (emailed to the client), monthly report text. See below. |
+| **Onboarding** | After a deal: create a private form link (from the client page or here), send it, and the client's answers (services, prices, area, hours, FAQs, lead email, brand colour) become a **paused** AI assistant. You get an email; review, **Activate**, send the install code. |
 | **Invoices** | Line-item invoices, numbered `INV-2026-0001`. **Generate monthly invoices** creates one draft per active client per month (setup fee on the first; safe to repeat). Email to client (Resend) or copy the secure link; record payments (Payoneer, Wise, bank, Upwork…); void; overdue tracking. |
 | **Client invoice page** | `/invoice/<token>` — unguessable link; client views, clicks **Pay now** (your Payoneer/Wise link) and saves as PDF. Drafts are never visible. |
 | **Messages / Tool submissions / Subscribers** | Contact-form inbox, editorial review queue, newsletter list with CSV export and data deletion. |
@@ -75,6 +76,14 @@ A client pastes one line before `</body>` on their website:
 - **Your own site**: on an assistant's page, *Show on my website* puts it on every public page (works as a live demo for prospects).
 
 Run `npm run db:setup` after deploying this version (new collections `assistants`, `chat_conversations`).
+
+### Client onboarding form and client portal
+
+- **Onboarding form** `/onboarding/<token>` (`src/lib/server/onboarding.ts`): one-time private link, pre-filled from the client record. On submit it creates a paused assistant (knowledge built from the answers, leads emailed to the address the client gave, widget locked to their website, their brand colour) and emails the team. A link can be submitted once; a double submit can't create two assistants. Cancelled links stop working. Rate-limited, honeypot, no maximum form age (clients may leave the tab open for days).
+- **Client portal** `/portal/<token>` (`src/lib/server/portal.ts`): read-only page per assistant, no login. Shows this month's chats, leads and visitor messages, every lead (name, phone, email, what they need, time), full chat transcripts and a CSV download (`/portal/<token>/export`). Every read is scoped to the assistant behind the token, so a link never shows another client's data. On the assistant's admin page: **Create portal link**, **Copy portal link**, **New link** (the old link stops working at once). Deleting the assistant deletes its link.
+- Both pages are `noindex`, send no referrer, and are never cached.
+
+Run `npm run db:setup` after deploying this version (new collections `onboarding_requests`, `portal_links`). The app also works before that (the collections are created on first use), just without the document validators.
 
 ## Posts (Website → Posts)
 

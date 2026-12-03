@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/shared/badge";
 import type { ClientStatus, InvoiceDisplayStatus } from "@/lib/billing-options";
 import type { MessageStatus, SubmissionStatus } from "@/lib/form-options";
+import { ONBOARDING_STATUS_LABELS, type OnboardingStatus } from "@/lib/onboarding-options";
 import { cn } from "@/lib/utils";
 
 /** Server-safe building blocks for admin pages. */
@@ -29,6 +30,11 @@ export function MessageStatusBadge({ status }: { status: MessageStatus }) {
 const submissionTone: Record<SubmissionStatus, Tone> = { pending: "warning", approved: "success", rejected: "neutral" };
 export function SubmissionStatusBadge({ status }: { status: SubmissionStatus }) {
   return <Badge tone={submissionTone[status]}>{status.charAt(0).toUpperCase() + status.slice(1)}</Badge>;
+}
+
+const onboardingTone: Record<OnboardingStatus, Tone> = { open: "accent", submitted: "success", cancelled: "neutral" };
+export function OnboardingStatusBadge({ status }: { status: OnboardingStatus }) {
+  return <Badge tone={onboardingTone[status]}>{ONBOARDING_STATUS_LABELS[status]}</Badge>;
 }
 
 export function StatTile({ label, value, hint, href, tone = "default" }: { label: string; value: ReactNode; hint?: ReactNode; href?: string; tone?: "default" | "danger" | "success" }) {

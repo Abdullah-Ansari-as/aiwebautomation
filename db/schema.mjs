@@ -27,6 +27,8 @@ export const COLLECTIONS = Object.freeze({
   chatConversations: "chat_conversations",
   posts: "posts",
   postCategories: "post_categories",
+  onboardingRequests: "onboarding_requests",
+  portalLinks: "portal_links",
   // GridFS bucket "media" (uploaded images): the driver manages media.files + media.chunks.
   mediaFiles: "media.files",
 });
@@ -48,6 +50,7 @@ export const WIDGET_POSITION_VALUES = ["right", "left"];
 export const CHAT_MODE_VALUES = ["ai", "basic"];
 export const CHAT_BASIC_STEP_VALUES = ["none", "ask_name", "ask_contact", "done"];
 export const POST_STATUS_VALUES = ["draft", "published", "scheduled", "private", "trash"];
+export const ONBOARDING_STATUS_VALUES = ["open", "submitted", "cancelled"];
 export const POST_FORMAT_VALUES = ["standard", "image", "gallery", "video", "quote", "link"];
 
 const string = (maxLength, extra = {}) => ({ bsonType: "string", maxLength, ...extra });
@@ -544,6 +547,69 @@ export const COLLECTION_SPECS = [
       createdAt: { bsonType: "date" },
     }),
     indexes: [{ key: { slug: 1 }, name: "slug_unique", unique: true }],
+  },
+  {
+    // Private onboarding links (/onboarding/<token>): the client fills in their business details after a deal.
+    name: COLLECTIONS.onboardingRequests,
+    validator: strictObject({
+      _id: { bsonType: "objectId" },
+      token: string(64, { pattern: "^[0-9a-f]{40}$" }),
+      clientId: { bsonType: ["objectId", "null"] },
+      status: { enum: ONBOARDING_STATUS_VALUES },
+      // Values shown pre-filled in the form (from the client record or typed by the admin).
+      prefill: {
+        bsonType: "object",
+        additionalProperties: false,
+        required: ["businessName", "website", "contactName", "email"],
+        properties: { businessName: string(80), website: string(300), contactName: string(120), email: string(254) },
+      },
+      answers: {
+        bsonType: ["object", "null"],
+        additionalProperties: false,
+        required: ["businessName", "website", "contactName", "phone", "services", "serviceArea", "hours", "faqs", "leadEmail", "brandColor", "notes"],
+        properties: {
+          businessName: string(80, { minLength: 2 }),
+          website: nullableString(300),
+          contactName: string(120, { minLength: 2 }),
+          phone: nullableString(32),
+          services: string(4000, { minLength: 1 }),
+          serviceArea: string(500, { minLength: 1 }),
+          hours: string(500, { minLength: 1 }),
+          faqs: string(6000),
+          leadEmail: string(254, { minLength: 3 }),
+          brandColor: string(7, { pattern: "^#[0-9a-fA-F]{6}$" }),
+          notes: string(2000),
+        },
+      },
+      // The paused assistant draft created from the answers.
+      assistantId: { bsonType: ["objectId", "null"] },
+      notificationStatus: { enum: [...NOTIFICATION_STATUS_VALUES, "none"] },
+      ipHash,
+      createdBy: string(254),
+      submittedAt: nullableDate,
+      createdAt: { bsonType: "date" },
+      updatedAt: { bsonType: "date" },
+    }),
+    indexes: [
+      { key: { token: 1 }, name: "token_unique", unique: true },
+      { key: { clientId: 1, createdAt: -1 }, name: "client_created" },
+      { key: { createdAt: -1 }, name: "created_desc" },
+    ],
+  },
+  {
+    // Read-only client portal links (/portal/<token>), one per assistant. A new token replaces the old one.
+    name: COLLECTIONS.portalLinks,
+    validator: strictObject({
+      _id: { bsonType: "objectId" },
+      assistantId: { bsonType: "objectId" },
+      token: string(64, { pattern: "^[0-9a-f]{40}$" }),
+      createdBy: string(254),
+      createdAt: { bsonType: "date" },
+    }),
+    indexes: [
+      { key: { assistantId: 1 }, name: "assistant_unique", unique: true },
+      { key: { token: 1 }, name: "token_unique", unique: true },
+    ],
   },
   {
     // GridFS file records for uploaded images. The driver owns this shape, so the validator only requires an object.
