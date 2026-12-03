@@ -14,6 +14,8 @@ const CONTENT_UPDATED = "2026-11-18";
 const staticRoutes: { path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" | "yearly" }[] = [
   { path: "/", priority: 1, changeFrequency: "daily" },
   { path: "/tools", priority: 0.9, changeFrequency: "daily" },
+  { path: "/ai-lead-assistant", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/pro-tools", priority: 0.8, changeFrequency: "monthly" },
   { path: "/free-ai-tools", priority: 0.9, changeFrequency: "weekly" },
   { path: "/automation", priority: 0.8, changeFrequency: "weekly" },
   { path: "/services", priority: 0.9, changeFrequency: "monthly" },

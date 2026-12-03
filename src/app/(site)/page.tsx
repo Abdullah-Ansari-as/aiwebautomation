@@ -4,6 +4,7 @@ import { CategoriesSection } from "@/components/home/categories-section";
 import { FeaturedToolsSection } from "@/components/home/featured-tools-section";
 import { Hero } from "@/components/home/hero";
 import { LatestArticlesSection } from "@/components/home/latest-articles-section";
+import { ProToolsSection } from "@/components/home/pro-tools-section";
 import { ServicesSection } from "@/components/home/services-section";
 import { UtilitiesSection } from "@/components/home/utilities-section";
 import { WhySection } from "@/components/home/why-section";
@@ -55,6 +56,7 @@ export default async function HomePage() {
       />
       <CategoriesSection categories={toolCategories.map((c) => ({ ...c, count: countToolsInCategory(c.slug) }))} />
       <FeaturedToolsSection tools={getFeaturedTools().slice(0, 8)} />
+      <ProToolsSection />
       <UtilitiesSection utilities={utilities.slice(0, 6)} />
       <WhySection />
       <ServicesSection services={services} fromPrice={Math.min(...pricingPackages.map((p) => p.fromPrice))} monthlyFrom={Math.min(...monthlyPlans.map((p) => p.monthlyPrice))} />

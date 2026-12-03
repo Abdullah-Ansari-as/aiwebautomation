@@ -9,6 +9,8 @@ export type InquiryKind = (typeof INQUIRY_KINDS)[number];
 
 /** Service categories a client can request a quote for. Values are stable ids. */
 export const SERVICE_OPTIONS = [
+  { value: "ai-lead-assistant", label: "AI Lead Assistant (Pro Tool, $129/month)" },
+  { value: "pro-tool-early-access", label: "Early access to an upcoming Pro Tool" },
   { value: "ai-lead-response", label: "AI Lead Response plan (monthly)" },
   { value: "automation-care", label: "Automation Care plan (monthly)" },
   { value: "growth-partner", label: "Growth Partner plan (monthly)" },

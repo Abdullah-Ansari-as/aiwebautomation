@@ -16,7 +16,9 @@ export interface SearchEntry {
 
 const pages: SearchEntry[] = [
   { kind: "Page", title: "AI Tools Directory", description: "Search and filter AI tools", href: "/tools" },
-  { kind: "Page", title: "Free AI Utilities", description: "Browser-based tools you can use now", href: "/free-ai-tools" },
+  { kind: "Page", title: "AI Lead Assistant", description: "Pro Tool: answers website visitors 24/7 and sends you every lead", href: "/ai-lead-assistant" },
+  { kind: "Page", title: "Pro Tools", description: "Done-for-you AI tools for your business", href: "/pro-tools" },
+  { kind: "Page", title: "Free Tools", description: "Free browser tools, no sign-up", href: "/free-ai-tools" },
   { kind: "Page", title: "AI Automation", description: "Workflow automation resources", href: "/automation" },
   { kind: "Page", title: "Automation Services", description: "Hire us to build your automations — n8n, Make, Zapier, CRM, chatbots", href: "/services" },
   { kind: "Page", title: "How-To Guides", description: "Step-by-step tutorials", href: "/guides" },

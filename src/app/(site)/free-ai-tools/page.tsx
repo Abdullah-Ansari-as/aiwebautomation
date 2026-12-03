@@ -1,5 +1,6 @@
 import { Lock, MonitorSmartphone, Zap } from "lucide-react";
 import type { Metadata } from "next";
+import { ProToolPromo } from "@/components/pro-tools/pro-tool-promo";
 import { JsonLd } from "@/components/shared/json-ld";
 import { PageHero } from "@/components/shared/page-hero";
 import { Stagger, StaggerItem } from "@/components/shared/reveal";
@@ -30,14 +31,14 @@ export default function FreeToolsPage() {
     <>
       <JsonLd data={itemListSchema("Free AI utilities", utilities.map((u) => ({ name: u.name, href: `/free-ai-tools/${u.slug}` })))} />
       <PageHero
-        eyebrow="Free utilities"
+        eyebrow="Free Tools"
         title={
           <>
             Free <span className="text-gradient">AI &amp; text tools</span> you can use right now
           </>
         }
-        description="Practical utilities for writers, marketers and developers. No account needed, and most tools process your text entirely in your browser."
-        breadcrumbs={[{ name: "Free AI Tools", href: "/free-ai-tools" }]}
+        description="Practical tools for writers, marketers and developers. Free forever, no account needed, and most tools process your text entirely in your browser."
+        breadcrumbs={[{ name: "Free Tools", href: "/free-ai-tools" }]}
       >
         <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
           <li className="flex items-center gap-2">
@@ -73,6 +74,7 @@ export default function FreeToolsPage() {
             </section>
           );
         })}
+        <ProToolPromo />
       </div>
     </>
   );

@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { Icon } from "@/components/shared/icon";
 import { AiAssistantInfoDialog, AiAssistantNavButton } from "./ai-assistant-promo";
 import { Logo } from "./logo";
+import { NavBadge } from "./nav-badge";
 import { MobileNav } from "./mobile-nav";
 import { SearchDialog } from "./search-dialog";
 import { ThemeToggle } from "./theme-toggle";
@@ -209,7 +210,10 @@ function DropdownNavItem({ item, active }: { item: NavItem; active: boolean }) {
                       </span>
                     )}
                     <span>
-                      <span className="block text-sm font-medium text-foreground">{child.label}</span>
+                      <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
+                        {child.label}
+                        {child.badge && <NavBadge label={child.badge} />}
+                      </span>
                       {child.description && (
                         <span className="mt-0.5 block text-xs text-muted-foreground">{child.description}</span>
                       )}

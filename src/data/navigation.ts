@@ -1,41 +1,43 @@
 import type { FooterGroup, NavItem } from "@/types";
-import { monthlyPlans, serviceQuoteHref } from "./services";
+import { PRO_TOOL_MONTHLY_PRICE, TOP_TOOL_BADGE, aiLeadAssistantStartHref } from "./pro-tools";
 
 export const mainNav: NavItem[] = [
   { label: "Home", href: "/" },
   {
-    label: "AI Tools",
-    href: "/tools",
+    // Paid (Pro) tools, free tools and the directory of other companies' AI tools.
+    label: "Tools",
+    href: "/pro-tools",
     children: [
       {
-        label: "Tools Directory",
+        label: "AI Lead Assistant",
+        href: "/ai-lead-assistant",
+        description: "Answers your website visitors 24/7 and sends you every lead",
+        icon: "bot",
+        badge: TOP_TOOL_BADGE,
+      },
+      {
+        label: "Pro Tools",
+        href: "/pro-tools",
+        description: `Done-for-you AI tools for your business, from $${PRO_TOOL_MONTHLY_PRICE}/month`,
+        icon: "rocket",
+      },
+      {
+        label: "Free Tools",
+        href: "/free-ai-tools",
+        description: "Word counter, prompt generator and more, no sign-up",
+        icon: "wand",
+      },
+      {
+        label: "AI Tools Directory",
         href: "/tools",
         description: "Search and compare well-known AI tools",
         icon: "sparkles",
       },
       {
-        label: "Free AI Utilities",
-        href: "/free-ai-tools",
-        description: "Browser-based tools you can use right now",
-        icon: "wand",
-      },
-      {
-        label: "Writing Tools",
-        href: "/tools/category/ai-writing",
-        description: "Draft, edit and polish content",
-        icon: "pen",
-      },
-      {
-        label: "Coding Tools",
-        href: "/tools/category/ai-coding",
-        description: "Assistants for developers",
-        icon: "code",
-      },
-      {
         label: "Submit a Tool",
         href: "/submit-tool",
         description: "Suggest a product for the directory",
-        icon: "rocket",
+        icon: "pen",
       },
     ],
   },
@@ -55,18 +57,16 @@ export const mainNav: NavItem[] = [
   { label: "Contact Us", href: "/contact" },
 ];
 
-const aiLeadPlan = monthlyPlans.find((plan) => plan.id === "ai-lead-response");
-
 /**
- * The flagship monthly service, highlighted in the header and mobile menu.
- * The button opens the quote form with the AI Lead Response plan preselected.
+ * The flagship Pro Tool, highlighted in the header and mobile menu. The
+ * button opens its product page; "Start now" opens the quote form with the
+ * tool preselected.
  */
 export const aiAssistantNav = {
   label: "AI Lead Assistant",
-  requestHref: serviceQuoteHref("ai-lead-response", aiLeadPlan?.budget),
-  plansHref: "/services#monthly-plans",
-  monthlyPrice: aiLeadPlan?.monthlyPrice ?? 299,
-  setupFee: aiLeadPlan?.setupFee ?? 499,
+  pageHref: "/ai-lead-assistant",
+  requestHref: aiLeadAssistantStartHref,
+  monthlyPrice: PRO_TOOL_MONTHLY_PRICE,
 } as const;
 
 /** Revenue call to action shown in the header and mobile menu. */
@@ -74,13 +74,13 @@ export const hireUsNav = { label: "Hire us", href: "/services", description: "Do
 
 export const footerGroups: FooterGroup[] = [
   {
-    title: "AI Tools",
+    title: "Tools",
     links: [
-      { label: "Tools Directory", href: "/tools" },
-      { label: "Free AI Utilities", href: "/free-ai-tools" },
+      { label: "AI Lead Assistant", href: "/ai-lead-assistant" },
+      { label: "Pro Tools", href: "/pro-tools" },
+      { label: "Free Tools", href: "/free-ai-tools" },
+      { label: "AI Tools Directory", href: "/tools" },
       { label: "AI Writing", href: "/tools/category/ai-writing" },
-      { label: "AI Image Generation", href: "/tools/category/ai-image-generation" },
-      { label: "AI Coding", href: "/tools/category/ai-coding" },
       { label: "Submit a Tool", href: "/submit-tool" },
     ],
   },

@@ -18,7 +18,10 @@ export function UtilityCard({ utility, className }: { utility: Utility; classNam
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent text-white shadow-glow transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
           <Icon name={utility.icon} className="h-5 w-5" />
         </span>
-        <Badge tone={utility.mode === "Runs in your browser" ? "success" : "neutral"}>{utility.mode}</Badge>
+        <span className="flex flex-wrap justify-end gap-1.5">
+          <Badge tone="primary">Free</Badge>
+          <Badge tone={utility.mode === "Runs in your browser" ? "success" : "neutral"}>{utility.mode}</Badge>
+        </span>
       </div>
       <h3 className="mt-5 text-lg font-semibold tracking-tight text-foreground">
         <Link href={`/free-ai-tools/${utility.slug}`} className="after:absolute after:inset-0 focus-visible:outline-none">

@@ -9,12 +9,12 @@ export function UtilitiesSection({ utilities }: { utilities: Utility[] }) {
   return (
     <section className="container-site py-20 sm:py-24" aria-labelledby="utilities-heading">
       <SectionHeader
-        eyebrow="Free on WebAIAutomation"
-        title={<span id="utilities-heading">Free AI utilities, right in your browser</span>}
-        description="Summarise text, write emails, build prompts, format JSON and more. Most tools run locally — your text never leaves your device."
+        eyebrow="Free Tools"
+        title={<span id="utilities-heading">Free AI tools, right in your browser</span>}
+        description="Summarise text, write emails, build prompts, format JSON and more. Free forever, and most tools run locally — your text never leaves your device."
         action={
           <LinkButton href="/free-ai-tools" variant="outline" size="sm">
-            All utilities <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            All free tools <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </LinkButton>
         }
       />
