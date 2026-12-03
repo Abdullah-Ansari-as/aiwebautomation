@@ -260,6 +260,8 @@ export interface NavItem {
   href: string;
   description?: string;
   icon?: IconKey;
+  /** Small highlight label in menus, e.g. "Most Popular". */
+  badge?: string;
   children?: NavItem[];
 }
 

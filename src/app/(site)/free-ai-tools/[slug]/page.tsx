@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ProToolPromo } from "@/components/pro-tools/pro-tool-promo";
 import { Accordion } from "@/components/shared/accordion";
 import { Badge } from "@/components/shared/badge";
 import { Icon } from "@/components/shared/icon";
@@ -54,7 +55,7 @@ export default async function UtilityPage({ params }: PageProps<"/free-ai-tools/
         }
         description={utility.description}
         breadcrumbs={[
-          { name: "Free AI Tools", href: "/free-ai-tools" },
+          { name: "Free Tools", href: "/free-ai-tools" },
           { name: utility.name, href: `/free-ai-tools/${utility.slug}` },
         ]}
       >
@@ -87,6 +88,8 @@ export default async function UtilityPage({ params }: PageProps<"/free-ai-tools/
             <Accordion items={utility.faqs} className="mt-6" />
           </Reveal>
         </div>
+
+        <ProToolPromo className="mt-16" />
 
         {related.length > 0 && (
           <section className="mt-20" aria-labelledby="related-utilities">

@@ -85,6 +85,14 @@ Run `npm run db:setup` after deploying this version (new collections `assistants
 
 Run `npm run db:setup` after deploying this version (new collections `onboarding_requests`, `portal_links`). The app also works before that (the collections are created on first use), just without the document validators.
 
+### Pro Tools (paid) and Free Tools
+
+- **Catalogue** `src/data/pro-tools.ts`: one place for the Pro Tool price (`PRO_TOOL_MONTHLY_PRICE`, $129/month), the "Most Popular" badge text and the tool list. A tool is `available` (has its own page) or `coming-soon` (card with "Request early access"). To launch a new one: set it to `available`, give it an `href` and add its page.
+- **Pages**: `/pro-tools` (all paid tools), `/ai-lead-assistant` (product page: steps, features, portal preview, pricing, FAQ, Service/FAQ/Breadcrumb JSON-LD). "Start now" and "Request early access" open the quote form on `/services` with the tool preselected (`ai-lead-assistant`, `pro-tool-early-access`).
+- **Free Tools** stay at `/free-ai-tools`; every card shows a "Free" badge and the pages carry a small Pro Tools banner.
+- **Live demo button** on `/ai-lead-assistant` appears only when an assistant has *Show on my website* switched on.
+- Navigation: header "Tools" dropdown (AI Lead Assistant with badge, Pro Tools, Free Tools, AI Tools Directory, Submit a Tool), mobile menu, footer, home page (Pro Tools section before Free Tools), search and sitemap.
+
 ## Posts (Website → Posts)
 
 A WordPress-style editor for blog articles at **/admin/posts** (super admin and `admin` team members; viewers don't see it).

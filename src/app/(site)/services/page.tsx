@@ -1,6 +1,7 @@
 import { ArrowRight, CalendarCheck, Check, CircleCheck, Clock3, FileText, KeyRound, Mail, MessageCircle, Repeat, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TopToolBadge } from "@/components/pro-tools/top-tool-badge";
 import { InquiryForm } from "@/components/services/inquiry-form";
 import { ServiceCta, WhatsAppButton } from "@/components/services/service-cta";
 import { TrackOnMount } from "@/components/shared/analytics-listener";
@@ -11,6 +12,7 @@ import { JsonLd } from "@/components/shared/json-ld";
 import { PageHero } from "@/components/shared/page-hero";
 import { Reveal, Stagger, StaggerItem } from "@/components/shared/reveal";
 import { SectionHeader } from "@/components/shared/section-header";
+import { PRO_TOOL_MONTHLY_PRICE } from "@/data/pro-tools";
 import { monthlyPlans, pricingPackages, processSteps, serviceFaqs, serviceQuoteHref, services, useCases } from "@/data/services";
 import { siteConfig } from "@/data/site";
 import { trackAttrs } from "@/lib/analytics";
@@ -216,6 +218,17 @@ export default function ServicesPage() {
             Prices in USD; we also invoice in GBP, AUD and EUR. Pay each month by card or bank transfer from the secure link on your invoice. No long contracts —
             change or cancel your plan with 30 days&apos; notice.
           </p>
+          <div className="mx-auto mt-8 flex max-w-5xl flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex flex-wrap items-center gap-2 text-sm text-foreground">
+              <TopToolBadge size="sm" />
+              <span>
+                Just need the website chat assistant? The <strong>AI Lead Assistant</strong> is ${PRO_TOOL_MONTHLY_PRICE}/month, setup included.
+              </span>
+            </p>
+            <LinkButton href="/ai-lead-assistant" variant="outline" size="sm" className="shrink-0">
+              See the AI Lead Assistant
+            </LinkButton>
+          </div>
         </div>
       </section>
 

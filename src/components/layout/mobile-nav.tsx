@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { SocialIcon } from "@/components/shared/social-icons";
 import { AiAssistantDrawerCard } from "./ai-assistant-promo";
 import { Logo } from "./logo";
+import { NavBadge } from "./nav-badge";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -113,6 +114,7 @@ export function MobileNav({ open, onClose, pathname, onOpenAiInfo }: { open: boo
                         )}
                       >
                         {item.label}
+                        {item.badge && <span className="ml-2"><NavBadge label={item.badge} /></span>}
                       </Link>
                     </m.li>
                   );

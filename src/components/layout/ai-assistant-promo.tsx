@@ -8,20 +8,19 @@ import { aiAssistantNav } from "@/data/navigation";
 import { cn } from "@/lib/utils";
 
 /**
- * Promotion of the flagship "AI Lead Assistant" (AI Lead Response plan):
- * a highlighted header button that opens the quote form with the plan
- * preselected, an ⓘ button with the full explanation, and a card for the
- * mobile menu.
+ * Promotion of the flagship Pro Tool "AI Lead Assistant": a highlighted
+ * header button that opens its product page, an ⓘ button with the full
+ * explanation, and a card for the mobile menu.
  */
 
 const price = `$${aiAssistantNav.monthlyPrice}/month`;
-const setup = `$${aiAssistantNav.setupFee} one-time setup`;
+const setup = "setup included · cancel any time";
 
 export function AiAssistantNavButton({ onInfo }: { onInfo: () => void }) {
   return (
     <div className="hidden items-center gap-1 sm:flex">
       <Link
-        href={aiAssistantNav.requestHref}
+        href={aiAssistantNav.pageHref}
         data-track="consultation_click"
         data-track-location="header-ai-assistant"
         className="group relative inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-primary pl-3 pr-2 text-sm font-semibold text-white shadow-[0_8px_24px_-10px_rgb(109_74_255/0.75)] transition-[background-color,transform] hover:-translate-y-px hover:bg-primary-hover dark:text-primary-foreground"
@@ -250,7 +249,7 @@ export function AiAssistantInfoDialog({ open, onOpenChange }: { open: boolean; o
                 </ul>
                 <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
                   <MessagesSquare className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  Great for plumbers, electricians, cleaners, dentists, clinics, salons, law firms and any business that gets enquiries online. You also get a monthly report showing chats and leads.
+                  Great for plumbers, electricians, cleaners, dentists, clinics, salons, law firms and any business that gets enquiries online. You also get a private portal with every chat and lead.
                 </p>
               </section>
             </div>
@@ -259,7 +258,7 @@ export function AiAssistantInfoDialog({ open, onOpenChange }: { open: boolean; o
             <div className="flex flex-col gap-3 border-t border-border bg-surface px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
               <p className="text-sm text-muted-foreground">
                 <span className="text-base font-semibold text-foreground">{price}</span> · {setup}
-                <span className="block text-xs">Hosting, monitoring and improvements included.</span>
+                <span className="block text-xs">Hosting, updates and your private lead portal included.</span>
               </p>
               <div className="flex flex-col gap-2 sm:flex-row-reverse">
                 <Link
@@ -271,8 +270,8 @@ export function AiAssistantInfoDialog({ open, onOpenChange }: { open: boolean; o
                 >
                   Request my AI assistant <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <Link href={aiAssistantNav.plansHref} onClick={close} className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-xl border border-border px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary">
-                  Compare plans
+                <Link href={aiAssistantNav.pageHref} onClick={close} className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-xl border border-border px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary">
+                  Full details
                 </Link>
               </div>
             </div>
