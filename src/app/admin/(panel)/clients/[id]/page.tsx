@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminPageHeader } from "@/components/admin/admin-shell";
-import { ClientStatusBadge, EmptyBlock, NoDatabaseNotice, Row, StatTile, linkButton, linkButtonOutline } from "@/components/admin/admin-kit";
+import { ClientStatusBadge, EmptyBlock, NoDatabaseNotice, OnboardingStatusBadge, Row, StatTile, linkButton, linkButtonOutline } from "@/components/admin/admin-kit";
 import { Card } from "@/components/admin/admin-ui";
 import { ClientForm } from "@/components/admin/client-form";
 import { ActionButton } from "@/components/admin/controls";
 import { InvoiceTable } from "@/components/admin/invoice-table";
 import { StatusSelectForm } from "@/components/admin/status-select-form";
 import { deleteClientAction, setClientStatusAction } from "@/lib/actions/billing";
+import { createClientOnboardingLinkAction } from "@/lib/actions/onboarding";
 import { hasRole } from "@/lib/auth/roles";
 import { requireAdmin } from "@/lib/auth/session";
 import { CLIENT_STATUSES } from "@/lib/billing-options";
@@ -18,6 +19,7 @@ import { listAssistants } from "@/lib/server/assistants";
 import { getClient } from "@/lib/server/clients";
 import { getClientBillingSummary, listInvoices } from "@/lib/server/invoices";
 import { isDatabaseConfigured } from "@/lib/server/mongodb";
+import { listOnboardingRequests } from "@/lib/server/onboarding";
 import { formatDay, toDateInput } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Client" };
@@ -28,7 +30,12 @@ export default async function ClientPage({ params }: PageProps<"/admin/clients/[
   const { id } = await params;
   const client = await getClient(id);
   if (!client) notFound();
-  const [invoices, billing, assistants] = await Promise.all([listInvoices({ clientId: client.id }), getClientBillingSummary(client.id), listAssistants({ clientId: client.id })]);
+  const [invoices, billing, assistants, onboarding] = await Promise.all([
+    listInvoices({ clientId: client.id }),
+    getClientBillingSummary(client.id),
+    listAssistants({ clientId: client.id }),
+    listOnboardingRequests({ clientId: client.id }),
+  ]);
   const canWrite = hasRole(session.role, "admin");
 
   return (
@@ -127,6 +134,29 @@ export default async function ClientPage({ params }: PageProps<"/admin/clients/[
                 <Link href={`/admin/assistants/new?client=${client.id}`} className={`${linkButtonOutline} w-full`}>
                   <Plus className="h-4 w-4" aria-hidden="true" /> {assistants.length === 0 ? "Create AI assistant" : "Add another assistant"}
                 </Link>
+              )}
+            </div>
+          </Card>
+          <Card title="Onboarding form">
+            <div className="space-y-3 p-5">
+              {onboarding.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Send the client a private form for their services, prices, hours and FAQs. Their answers create a paused AI assistant for you to review.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {onboarding.slice(0, 5).map((r) => (
+                    <li key={r.id}>
+                      <Link href={`/admin/onboarding/${r.id}`} className="flex items-center justify-between gap-2 rounded-xl border border-border px-3 py-2.5 text-sm transition-colors hover:border-primary/40">
+                        <span className="truncate text-muted-foreground">{formatDay(r.submittedAt ?? r.createdAt)}</span>
+                        <OnboardingStatusBadge status={r.status} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {canWrite && (
+                <ActionButton action={createClientOnboardingLinkAction.bind(null, client.id)} variant="outline">
+                  Create onboarding link
+                </ActionButton>
               )}
             </div>
           </Card>
