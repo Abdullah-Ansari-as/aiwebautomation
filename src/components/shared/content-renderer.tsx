@@ -70,6 +70,40 @@ function Block({ block }: { block: ContentBlock }) {
           </pre>
         </figure>
       );
+    case "table":
+      return (
+        <div className="content-table overflow-x-auto rounded-2xl border border-border">
+          <table>
+            {block.caption && <caption className="sr-only">{block.caption}</caption>}
+            <thead>
+              <tr>
+                {block.headers.map((header, i) => (
+                  <th key={i} scope="col">
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, r) => (
+                <tr key={r}>
+                  {row.map((cell, c) =>
+                    c === 0 ? (
+                      <th key={c} scope="row">
+                        <RichText text={cell} />
+                      </th>
+                    ) : (
+                      <td key={c}>
+                        <RichText text={cell} />
+                      </td>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
   }
 }
 

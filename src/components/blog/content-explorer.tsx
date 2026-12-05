@@ -12,6 +12,8 @@ import { ContentCard, type ContentCardData } from "./article-card";
 
 export interface ExplorerItem extends ContentCardData {
   categorySlug: string;
+  /** Every category of the item (a post can have several); defaults to [categorySlug]. */
+  categorySlugs?: string[];
   searchText: string;
 }
 
@@ -40,7 +42,7 @@ export function ContentExplorer({
   const filtered = useMemo(
     () =>
       items.filter(
-        (item) => (!category || item.categorySlug === category) && matchesQuery(query, item.title, item.excerpt, item.categoryLabel, item.searchText),
+        (item) => (!category || (item.categorySlugs ?? [item.categorySlug]).includes(category)) && matchesQuery(query, item.title, item.excerpt, item.categoryLabel, item.searchText),
       ),
     [items, category, query],
   );

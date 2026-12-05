@@ -208,6 +208,16 @@ describe("creating and publishing posts", () => {
     expect(nextCache.updateTag).toHaveBeenCalledWith(`post-${result.slug}`);
   });
 
+  it("offers Hannah first as the author and saves her name on the post", async () => {
+    const authors = await posts.listAuthors();
+    expect(authors[0]).toEqual({ id: "hannah", name: "Hannah" });
+    expect(authors.some((a) => a.id === "superadmin")).toBe(true);
+    const result = await create("publish", { title: "Written As Hannah", authorId: "hannah" });
+    const saved = (await raw.db(dbName).collection("posts").findOne({ slug: result.slug }))!;
+    expect(saved).toMatchObject({ authorId: "hannah", authorName: "Hannah" });
+    expect((await publicPosts.getPublishedPostBySlug(result.slug))?.authorName).toBe("Hannah");
+  });
+
   it("publishes: visible publicly, without internal notes", async () => {
     const result = await create("publish", { title: "Published Post One", tags: ["AI"] });
     expect(result.status).toBe("published");

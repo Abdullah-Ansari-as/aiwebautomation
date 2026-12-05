@@ -192,15 +192,19 @@ async function claimSlug(slug: string, excludeId: ObjectId | null, allowSuffix: 
   return { error: "Couldn't find a free URL for this title. Edit the URL manually." };
 }
 
-/** Super admin + active team members with the admin role: who may be shown as a post's author. */
+/** The site's public author name ("By Hannah"), offered first and preselected on new posts. */
+export const DEFAULT_POST_AUTHOR = { id: "hannah", name: "Hannah" } as const;
+
+/** Hannah (the site's author name), the super admin and active team members with the admin role: who may be shown as a post's author. */
 export async function listAuthors(): Promise<{ id: string; name: string }[]> {
   await requireAdmin(POSTS_MIN_ROLE);
+  const site = { ...DEFAULT_POST_AUTHOR };
   const superadmin = { id: "superadmin", name: process.env.ADMIN_NAME?.trim() || "Super admin" };
   try {
     const members = await (await adminUsersCollection()).find({ active: true, role: "admin" }, { projection: { name: 1 } }).sort({ name: 1 }).limit(200).toArray();
-    return [superadmin, ...members.map((m) => ({ id: m._id.toHexString(), name: m.name }))];
+    return [site, superadmin, ...members.map((m) => ({ id: m._id.toHexString(), name: m.name }))];
   } catch {
-    return [superadmin];
+    return [site, superadmin];
   }
 }
 

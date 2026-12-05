@@ -19,24 +19,24 @@ export const metadata: Metadata = createMetadata({
 });
 
 /** Categories offered as filters on the blog, in this order. */
-const FILTER_CATEGORIES = ["how-to-guides", "ai-automation", "technology"];
+const FILTER_CATEGORIES = ["how-to-guides", "ai-automation", "technology", "ai-tools"];
 
 export default async function BlogPage() {
   // Articles from src/data plus posts published in the admin (Website → Posts), newest first.
   const [posts, customCategories] = await Promise.all([getPublishedPosts(), getCustomCategories()]);
   const categoryName = (slug: string | undefined) => (slug ? (getArticleCategory(slug as never)?.name ?? customCategories.find((c) => c.slug === slug)?.name ?? "Article") : "Article");
 
-  type Entry = { slug: string; href: string; title: string; excerpt: string; cover: string; category: string; publishedAt: string; sortKey: string; readingTime: number; tags: string[]; featured: boolean };
+  type Entry = { slug: string; href: string; title: string; excerpt: string; cover: string; category: string; categories: string[]; publishedAt: string; sortKey: string; readingTime: number; tags: string[]; featured: boolean };
   const entries: Entry[] = [
-    ...posts.map((p) => ({ slug: p.slug, href: postPath(p.slug), title: p.title, excerpt: p.excerpt, cover: p.cover, category: p.categories[0] ?? "", publishedAt: p.publishedAt, sortKey: p.publishedTimestamp, readingTime: p.readingTime, tags: p.tags, featured: p.isFeatured })),
-    ...articles.map(toArticleSummary).map((a) => ({ slug: a.slug, href: `/blog/${a.slug}`, title: a.title, excerpt: a.excerpt, cover: a.cover, category: a.category as string, publishedAt: a.publishedAt, sortKey: a.publishedAt, readingTime: a.readingTime, tags: a.tags, featured: false })),
+    ...posts.map((p) => ({ slug: p.slug, href: postPath(p.slug), title: p.title, excerpt: p.excerpt, cover: p.cover, category: p.categories[0] ?? "", categories: p.categories, publishedAt: p.publishedAt, sortKey: p.publishedTimestamp, readingTime: p.readingTime, tags: p.tags, featured: p.isFeatured })),
+    ...articles.map(toArticleSummary).map((a) => ({ slug: a.slug, href: `/blog/${a.slug}`, title: a.title, excerpt: a.excerpt, cover: a.cover, category: a.category as string, categories: [a.category as string], publishedAt: a.publishedAt, sortKey: a.publishedAt, readingTime: a.readingTime, tags: a.tags, featured: false })),
   ].sort((a, b) => b.sortKey.localeCompare(a.sortKey));
 
   // A post marked "Featured" in the admin takes the spotlight; otherwise the newest article, so the latest post always comes first.
   const featured = entries.find((e) => e.featured) ?? entries[0];
   const rest = entries.filter((e) => e !== featured);
   // Filter chips under "Latest articles": only these categories (every article is still listed under "All").
-  const usedSlugs = new Set(entries.map((e) => e.category).filter(Boolean));
+  const usedSlugs = new Set(entries.flatMap((e) => e.categories).filter(Boolean));
   const usedCategories = FILTER_CATEGORIES.filter((slug) => usedSlugs.has(slug)).map((slug) => ({ slug, name: categoryName(slug) }));
 
   return (
@@ -93,6 +93,7 @@ export default async function BlogPage() {
               cover: e.cover,
               categoryLabel: categoryName(e.category),
               categorySlug: e.category,
+              categorySlugs: e.categories,
               publishedAt: e.publishedAt,
               readingTime: e.readingTime,
               searchText: e.tags.join(" "),

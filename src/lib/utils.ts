@@ -43,6 +43,7 @@ export function readingTimeFromSections(intro: string, sections: ContentSection[
     for (const block of section.blocks) {
       if (block.type === "list") words += block.items.reduce((n, item) => n + countWords(item), 0);
       else if (block.type === "code") words += countWords(block.code) / 2;
+      else if (block.type === "table") words += [...block.headers, ...block.rows.flat()].reduce((n, cell) => n + countWords(cell), 0);
       else words += countWords(block.text);
     }
   }

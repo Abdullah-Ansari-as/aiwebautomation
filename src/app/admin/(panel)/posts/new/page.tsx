@@ -9,15 +9,16 @@ import { requireAdmin } from "@/lib/auth/session";
 import { POSTS_MIN_ROLE } from "@/lib/post-options";
 import { getAppUrl } from "@/lib/server/app-url";
 import { isDatabaseConfigured } from "@/lib/server/mongodb";
-import { listAuthors, listCategories, listRelatedOptions, listTagSuggestions } from "@/lib/server/posts";
+import { DEFAULT_POST_AUTHOR, listAuthors, listCategories, listRelatedOptions, listTagSuggestions } from "@/lib/server/posts";
 
 export const metadata: Metadata = { title: "Create New Post" };
 
 export default async function NewPostPage() {
-  const session = await requireAdmin(POSTS_MIN_ROLE);
+  await requireAdmin(POSTS_MIN_ROLE);
   if (!isDatabaseConfigured()) return <NoDatabaseNotice />;
   const [authors, categories, tagSuggestions, relatedOptions] = await Promise.all([listAuthors(), listCategories(), listTagSuggestions(), listRelatedOptions(null)]);
-  const authorId = authors.some((a) => a.id === session.userId) ? session.userId : authors[0].id;
+  // New posts are published as "Hannah" unless the writer picks another name.
+  const authorId = authors.some((a) => a.id === DEFAULT_POST_AUTHOR.id) ? DEFAULT_POST_AUTHOR.id : authors[0].id;
 
   return (
     <>
