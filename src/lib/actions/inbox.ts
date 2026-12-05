@@ -8,7 +8,9 @@ import { cleanText } from "@/lib/sanitize";
 import { logActivity } from "@/lib/server/activity";
 import { isObjectIdString } from "@/lib/server/ids";
 import { logServerError } from "@/lib/server/log";
+import { deleteMessageReplies, REQUEST_KEY_PATTERN, sendMessageReply } from "@/lib/server/message-replies";
 import { deleteMessage, setMessageStatus } from "@/lib/server/messages";
+import { consumeRateLimit } from "@/lib/server/rate-limit";
 import { deleteSubmission, reviewSubmission } from "@/lib/server/submissions";
 import { deleteSubscriber } from "@/lib/server/subscribers";
 import type { ActionState } from "./types";
@@ -30,12 +32,42 @@ export async function setMessageStatusAction(id: string, status: string): Promis
   return { ok: true, message: "Updated." };
 }
 
+/** Replies sent per team member per hour (stops a stolen session from mass-mailing). */
+const REPLIES_PER_HOUR = 30;
+
+/** Sends a reply to a contact-form message from the site's own address (hannah@…) and keeps it with the message. */
+export async function sendMessageReplyAction(id: string, _previous: ActionState, formData: FormData): Promise<ActionState> {
+  const session = await requireAdmin("admin");
+  const body = cleanText(formData.get("body"), { multiline: true });
+  const requestKey = cleanText(formData.get("requestKey"));
+  if (!isObjectIdString(id) || !REQUEST_KEY_PATTERN.test(requestKey)) return { error: "Invalid request." };
+  if (!body) return { error: "Write your reply first.", fieldErrors: { body: "Write your reply first." } };
+  if (body.length > FORM_LIMITS.reply) return { error: `Keep the reply under ${FORM_LIMITS.reply} characters.`, fieldErrors: { body: "Too long." } };
+
+  const limit = await consumeRateLimit(`message-reply:${session.userId}`, REPLIES_PER_HOUR, 3600);
+  if (!limit.allowed) return { error: "Too many replies in a short time. Please wait a few minutes." };
+
+  let sent: { to: string; fromAddress: string };
+  try {
+    const result = await sendMessageReply({ messageId: id, body, requestKey, sentBy: actorLabel(session) });
+    if (!result.ok) return { error: result.error };
+    sent = result;
+    await logActivity(actorLabel(session), "message.replied", `Replied by email to ${result.name}`, `/admin/messages/${id}`);
+  } catch (error) {
+    logServerError("[messages] reply failed", error);
+    return { error: "The email couldn't be sent. Nothing was saved; please try again in a moment." };
+  }
+  refresh();
+  return { ok: true, message: `Reply sent to ${sent.to} from ${sent.fromAddress}.` };
+}
+
 export async function deleteMessageAction(id: string): Promise<ActionState> {
   const session = await requireAdmin("admin");
   if (!isObjectIdString(id)) return { error: "Invalid request." };
   try {
     const message = await deleteMessage(id);
     if (!message) return { error: "This message no longer exists." };
+    await deleteMessageReplies(id);
     await logActivity(actorLabel(session), "message.deleted", `Deleted message from ${message.name}`, "/admin/messages");
   } catch (error) {
     logServerError("[messages] delete failed", error);

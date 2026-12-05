@@ -53,4 +53,5 @@ export const FORM_LIMITS = {
   submissionDescription: 2000,
   submissionDescriptionMin: 40,
   reviewNote: 1000,
+  reply: 5000,
 } as const;

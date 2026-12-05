@@ -14,6 +14,7 @@ export const COLLECTIONS = Object.freeze({
   rateLimits: "rate_limits",
   adminUsers: "admin_users",
   messages: "messages",
+  messageReplies: "message_replies",
   subscribers: "subscribers",
   toolSubmissions: "tool_submissions",
   clients: "clients",
@@ -204,6 +205,26 @@ export const COLLECTION_SPECS = [
       { key: { reference: 1 }, name: "reference_unique", unique: true },
       { key: { status: 1, createdAt: -1 }, name: "status_created" },
       { key: { createdAt: -1 }, name: "created_desc" },
+    ],
+  },
+  {
+    // Email replies sent from the admin to contact-form messages (always from the site's own address).
+    name: COLLECTIONS.messageReplies,
+    validator: strictObject({
+      _id: { bsonType: "objectId" },
+      messageId: { bsonType: "objectId" },
+      // Random key per draft: a double submit can't store (or send) the same reply twice.
+      requestKey: string(64, { pattern: "^[0-9a-f-]{36}$" }),
+      from: string(320),
+      to: string(254, { minLength: 3 }),
+      subject: string(200),
+      body: string(5000, { minLength: 1 }),
+      sentBy: string(400),
+      sentAt: { bsonType: "date" },
+    }),
+    indexes: [
+      { key: { requestKey: 1 }, name: "request_key_unique", unique: true },
+      { key: { messageId: 1, sentAt: 1 }, name: "message_sent" },
     ],
   },
   {
