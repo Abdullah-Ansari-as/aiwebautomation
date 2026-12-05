@@ -1,4 +1,4 @@
-import { Clock, Mail, Megaphone, PenLine, Rocket, Workflow } from "lucide-react";
+import { Check, Clock, Mail, Megaphone, PenLine, Rocket, Workflow } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ServerForm } from "@/components/shared/server-form";
@@ -11,10 +11,32 @@ import { CONTACT_TOPICS, FORM_LIMITS } from "@/lib/form-options";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
-  title: "Contact Us",
-  description: "Get in touch with the WebAIAutomation team for questions, corrections, partnerships, advertising or tool submissions.",
+  title: "Contact WebAIAutomation | Support, Guest Posts & Partnerships",
+  absoluteTitle: true,
+  description: "Contact WebAIAutomation about AI tools, editorial contributions, sponsored articles, advertising, automation services or website corrections.",
   path: "/contact",
 });
+
+const RESPONSE_TIME = "We aim to reply within a few business days";
+
+const topics = [
+  "General questions about our website, articles or tools.",
+  "Guest post pitches and editorial contribution ideas.",
+  "Sponsored articles, advertising and brand partnerships.",
+  "AI tool submissions and product updates.",
+  "Automation services or business workflow enquiries.",
+  "Corrections, privacy requests and website feedback.",
+];
+
+const routing = [
+  { enquiry: "General question", subject: "General: [topic]", include: "Your question and any relevant page URL" },
+  { enquiry: "Guest post pitch", subject: "Guest post pitch: [topic]", include: "Proposed headline, outline, author bio and previous work" },
+  { enquiry: "Sponsored content", subject: "Advertise: [brand]", include: "Brand, campaign goal, preferred format and budget" },
+  { enquiry: "Tool submission", subject: "Tool submission: [tool name]", include: "Tool website, category, pricing and short description" },
+  { enquiry: "Automation services", subject: "Services: [project]", include: "What you want to automate, current tools and timeline" },
+  { enquiry: "Correction", subject: "Correction: [page URL]", include: "What is inaccurate and a reliable source" },
+  { enquiry: "Privacy request", subject: "Privacy request", include: "The type of request and the relevant account/contact details" },
+];
 
 const shortcuts = [
   { icon: Workflow, title: "Hire us for automation", text: "Request a quote for a project.", href: "/services#quote" },
@@ -29,7 +51,7 @@ export default function ContactPage() {
       <PageHero
         eyebrow="Contact"
         title="We'd love to hear from you"
-        description="Questions, corrections, partnership ideas or feedback on a tool listing — send us a message and the team will get back to you."
+        description={`Have a question, a useful tool to recommend or an idea for working together? Contact the ${siteConfig.name} team at ${siteConfig.email}. Please include enough detail for us to understand your request.`}
         breadcrumbs={[{ name: "Contact Us", href: "/contact" }]}
       />
       <div className="container-site grid gap-10 py-14 lg:grid-cols-[1fr_22rem]">
@@ -41,7 +63,7 @@ export default function ContactPage() {
               action={submitContactMessage}
               submitLabel="Send message"
               successTitle="Thanks — your message has been received"
-              successNote="We read every message and aim to reply within a few business days."
+              successNote={`We read every message. ${RESPONSE_TIME}.`}
               footer={
                 <>
                   By contacting us you agree to our{" "}
@@ -78,7 +100,7 @@ export default function ContactPage() {
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <span>
                   <span className="block text-muted-foreground">Response time</span>
-                  <span className="font-medium text-foreground">We aim to reply within a few business days</span>
+                  <span className="font-medium text-foreground">{RESPONSE_TIME}</span>
                 </span>
               </li>
             </ul>
@@ -112,6 +134,75 @@ export default function ContactPage() {
           ))}
         </aside>
       </div>
+
+      <section className="container-site grid gap-10 pb-20 lg:grid-cols-[1fr_22rem]" aria-labelledby="routing-heading">
+        <Reveal className="min-w-0 rounded-[1.5rem] border border-border bg-surface p-6 shadow-soft sm:p-8">
+          <h2 id="routing-heading" className="text-xl font-semibold text-foreground">
+            Help us route your message
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Pick the closest topic in the form above. If you email us instead, these subject lines help your message reach the right person.
+          </p>
+          <div className="content-table mt-6 overflow-x-auto rounded-2xl border border-border">
+            <table>
+              <caption className="sr-only">Suggested email subjects and what to include for each type of enquiry</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Enquiry</th>
+                  <th scope="col">Suggested subject</th>
+                  <th scope="col">Include</th>
+                </tr>
+              </thead>
+              <tbody>
+                {routing.map((row) => (
+                  <tr key={row.enquiry}>
+                    <th scope="row">{row.enquiry}</th>
+                    <td>
+                      <code className="whitespace-nowrap rounded-md bg-surface-muted px-1.5 py-0.5 text-[0.8125rem]">{row.subject}</code>
+                    </td>
+                    <td className="text-muted-foreground">{row.include}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Reveal>
+
+        <div className="space-y-5">
+          <Reveal delay={0.05} className="rounded-[var(--radius-card)] border border-border bg-surface p-6">
+            <h2 className="font-semibold text-foreground">What can you contact us about?</h2>
+            <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
+              {topics.map((topic) => (
+                <li key={topic} className="flex gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>{topic}</span>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          <Reveal delay={0.1} className="rounded-[var(--radius-card)] border border-border bg-surface p-6">
+            <h2 className="font-semibold text-foreground">Response times</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {RESPONSE_TIME}. More complex advertising or automation enquiries may need extra time for review and scoping.
+            </p>
+          </Reveal>
+          <Reveal delay={0.15} className="rounded-[var(--radius-card)] border border-border bg-surface p-6">
+            <h2 className="font-semibold text-foreground">A note about unsolicited messages</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              We may not respond to bulk promotional messages, link-exchange requests or pitches that don&apos;t match our publishing guidelines.
+              Please review{" "}
+              <Link href="/write-for-us" className="text-primary hover:underline">
+                Write for Us
+              </Link>{" "}
+              or{" "}
+              <Link href="/advertise" className="text-primary hover:underline">
+                Advertise
+              </Link>{" "}
+              before sending a proposal.
+            </p>
+          </Reveal>
+        </div>
+      </section>
     </>
   );
 }

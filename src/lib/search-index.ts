@@ -24,8 +24,11 @@ const pages: SearchEntry[] = [
   { kind: "Page", title: "How-To Guides", description: "Step-by-step tutorials", href: "/guides" },
   { kind: "Page", title: "Technology", description: "AI, ML, SaaS and cloud insights", href: "/technology" },
   { kind: "Page", title: "Blog", description: "Latest articles", href: "/blog" },
-  { kind: "Page", title: "About Us", description: "Our mission and editorial approach", href: "/about" },
-  { kind: "Page", title: "Contact Us", description: "Get in touch with the team", href: "/contact" },
+  { kind: "Page", title: "About Us", description: "AI tools, guides, automation and how we work", href: "/about" },
+  { kind: "Page", title: "Contact Us", description: "Questions, guest posts, advertising, corrections and privacy requests", href: "/contact" },
+  { kind: "Page", title: "Write for Us", description: "Guest post guidelines for AI, automation and technology articles", href: "/write-for-us" },
+  { kind: "Page", title: "Advertise with Us", description: "Sponsored articles, featured tool placements and partnerships", href: "/advertise" },
+  { kind: "Page", title: "Editorial Policy", description: "How we research, review, label and correct content", href: "/editorial-policy" },
   { kind: "Page", title: "Submit a Tool", description: "Suggest an AI tool for the directory", href: "/submit-tool" },
 ];
 

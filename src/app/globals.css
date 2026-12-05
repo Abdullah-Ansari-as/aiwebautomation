@@ -324,6 +324,31 @@
 .prose-content u {
   text-underline-offset: 3px;
 }
+.content-table table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.content-table th,
+.content-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--border);
+}
+.content-table thead th {
+  border-top: 0;
+  background: var(--surface-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.content-table tbody th {
+  font-weight: 600;
+  color: var(--foreground);
+}
 .post-body li > p,
 .post-editor-content li > p {
   margin: 0;

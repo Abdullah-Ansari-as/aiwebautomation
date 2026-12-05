@@ -5,11 +5,13 @@
 
 export const CONTACT_TOPICS = [
   { value: "general", label: "General question" },
-  { value: "services", label: "Automation services / hiring" },
-  { value: "correction", label: "Correction or update" },
-  { value: "listing", label: "Tool listing" },
+  { value: "guest-post", label: "Guest post pitch" },
+  { value: "advertising", label: "Sponsored content / advertising" },
+  { value: "listing", label: "Tool submission or update" },
+  { value: "services", label: "Automation services" },
+  { value: "correction", label: "Correction" },
+  { value: "privacy", label: "Privacy request" },
   { value: "partnership", label: "Partnership" },
-  { value: "advertising", label: "Advertising" },
   { value: "other", label: "Other" },
 ] as const;
 

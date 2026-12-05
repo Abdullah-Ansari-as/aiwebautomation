@@ -143,7 +143,9 @@ export type ContentBlock =
   | { type: "list"; items: string[]; ordered?: boolean }
   | { type: "quote"; text: string; cite?: string }
   | { type: "callout"; tone?: "info" | "tip" | "warning"; title?: string; text: string }
-  | { type: "code"; language: string; code: string };
+  | { type: "code"; language: string; code: string }
+  /** Simple data table: the first column is the row label. */
+  | { type: "table"; caption?: string; headers: string[]; rows: string[][] };
 
 export interface ContentSection {
   /** URL-safe anchor id, unique within the document. */

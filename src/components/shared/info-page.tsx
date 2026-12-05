@@ -10,7 +10,7 @@ import { TableOfContents } from "./table-of-contents";
 
 export function infoPageMetadata(slug: InfoPage["slug"]): Metadata {
   const page = getInfoPage(slug);
-  return createMetadata({ title: page.metaTitle, description: page.description, path: `/${page.slug}` });
+  return createMetadata({ title: page.metaTitle, description: page.description, path: `/${page.slug}`, absoluteTitle: true });
 }
 
 /** Layout for policy and information pages driven by `src/data/legal.ts`. */
